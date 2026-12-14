@@ -45,7 +45,17 @@ ext/                 Chrome 插件（Manifest V3，纯 JS，无需构建）
 web/                 Firebase 部署内容
   public/            在线标记页（Firebase Hosting）
   firestore.rules    每个账号只能读写自己的划线
+e2e/test_e2e.py      端到端自测（真实加载插件）
 ```
+
+## 自测
+
+```bash
+pip install playwright && playwright install chromium
+python e2e/test_e2e.py        # 约 40 秒，17 项；会建一个临时邮箱账号，跑完删掉
+```
+
+覆盖：弹窗注册 / 登录 / 退出、在线页登录交给插件（和 Google 登录同一段代码）、令牌过期续期、划线 + 评论上云、连续改评论不被旧版本覆盖、重开页面恢复、在线页可见、关闭同步不上传。Google 账号弹窗本身需要真账号，手动验。
 
 ## 数据与隐私
 

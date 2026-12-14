@@ -15,7 +15,7 @@ async function authCall(path, body) {
 }
 async function saveSession(j) {
   const auth = { uid: j.localId || j.user_id, email: j.email, idToken: j.idToken || j.id_token,
-    refreshToken: j.refreshToken || j.refresh_token, expiresAt: Date.now() + (Number(j.expiresIn || j.expires_in) - 60) * 1000 };
+    refreshToken: j.refreshToken || j.refresh_token, expiresAt: Date.now() + (Number(j.expiresIn ?? j.expires_in) - 60) * 1000 };
   await chrome.storage.local.set({ auth });
   return auth;
 }
@@ -24,7 +24,7 @@ const syncOn = async () => (await chrome.storage.local.get('syncEnabled')).syncE
 async function token() {
   let { auth } = await chrome.storage.local.get('auth');
   if (!auth) return null;
-  if (Date.now() > auth.expiresAt) {
+  if (!auth.idToken || !(Date.now() < auth.expiresAt)) { // 没有 idToken 或过期时间异常（NaN / null）也当过期，去换新
     const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${C.apiKey}`, {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(auth.refreshToken)}`,
@@ -42,7 +42,17 @@ const enc = (m) => ({ fields: Object.fromEntries(Object.entries(m).map(([k, v]) 
 const dec = (doc) => Object.fromEntries(Object.entries(doc.fields || {}).map(([k, v]) => [k,
   'integerValue' in v ? Number(v.integerValue) : 'booleanValue' in v ? v.booleanValue : v.stringValue]));
 
-async function push(m) {
+// 同一条划线的上传排队执行：新建 + 立刻写评论会连发两次，并发时旧版本可能后到，把评论覆盖掉
+const queue = new Map(); // id -> 该条最后一次上传的 promise
+function push(m) {
+  const p = (queue.get(m.id) || Promise.resolve()).then(() => pushNow(m));
+  const tail = p.catch(() => {});
+  queue.set(m.id, tail);
+  tail.then(() => queue.get(m.id) === tail && queue.delete(m.id));
+  return p;
+}
+
+async function pushNow(m) {
   if (!(await syncOn())) return;
   const a = await token();
   if (!a) return;
