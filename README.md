@@ -1,0 +1,63 @@
+# Web Highlighter 划线标注
+
+Chrome 插件：在任意网页或本地 HTML 上选中文字、用 5 种颜色划线、给划线写评论，重开页面自动恢复，标记页统一查看所有划过的内容；登录后同步到 Firebase，换电脑也能看。
+
+- 在线标记页：https://web-highlighter-7afa.web.app
+- 支持：在线网页、本地 `.html` 文件
+- 不支持：本地 PDF（Chrome 自带的 PDF 阅读器不允许任何插件在上面标注）
+
+## 安装（约 1 分钟）
+
+1. 下载本仓库（Code → Download ZIP）并解压到一个会长期保留的位置（插件从这个文件夹运行，删了就失效）。
+   把 `ext/config.example.js` 复制成 `ext/config.js`，填上你自己的 Firebase 配置（见文末「自己部署一套 Firebase」）。仓库里不带任何 key。
+2. Chrome 地址栏打开 `chrome://extensions`，右上角打开「开发者模式」。
+3. 把仓库里的 `ext` 文件夹拖进这个页面（或点「加载已解压的扩展程序」选 `ext`）。
+4. 在插件卡片上点「详细信息」，打开「允许访问文件网址」——不开的话本地 HTML 上用不了。
+5. 点工具栏的插件图标 →「用 Google 登录」（或邮箱注册 / 登录）。不登录也能用，只是数据只存在本机。
+
+## 使用
+
+| 想做什么 | 怎么做 |
+|---|---|
+| 划线 | 选中文字 → 弹出 5 个色点 → 点一个颜色 |
+| 写评论 | 选完颜色会紧接着弹出评论框：写了按 Enter 保存（Shift+Enter 换行），不写直接 Esc 或点别处 |
+| 改颜色 / 改评论 / 删除 | 点已经划过的地方 → 同一个面板里改颜色、改评论，或点「删除」 |
+| 看评论 | 有评论的划线底下带虚线，鼠标悬停显示评论；标记页里评论显示在划线下面 |
+| 看所有划线 | 插件图标 →「打开标记页」，或快捷键 `Alt+Shift+M` |
+| 跳回原文 | 在标记页点任意一条，会打开原网页并滚到那一处、闪一下 |
+| 搜索 / 筛选 | 标记页顶部搜索框（搜文字、标题、网址）和颜色筛选 |
+| 换电脑查看 | 打开在线标记页，用同一个账号登录 |
+| 不想上传 | 插件图标 → 取消勾选「同步到云端」，之后只存本机 |
+| 手动同步 | 插件图标 →「立即同步」；打开标记页、Chrome 启动时也会自动同步 |
+
+划线靠「原文 + 前后各 32 个字」定位，所以同一个词在页面里出现多次也能找回正确的那一处；如果网页内容被改掉了，对应的划线在页面上找不回，但仍会留在标记页里。
+
+## 目录
+
+```
+ext/                 Chrome 插件（Manifest V3，纯 JS，无需构建）
+  content.js         划线、恢复、色板
+  background.js      Firebase 登录与 Firestore 双向同步（REST）
+  marks.html/js      插件内的标记页
+  render.js          标记页渲染（插件和在线页共用）
+  popup.html/js      工具栏弹窗：登录、同步
+  config.example.js  Firebase 配置模板（复制成 config.js 再填，config.js 不进 git）
+web/                 Firebase 部署内容
+  public/            在线标记页（Firebase Hosting）
+  firestore.rules    每个账号只能读写自己的划线
+```
+
+## 数据与隐私
+
+- 本机：`chrome.storage.local`，每条划线一个 key（`m:<id>`），删除是打标记（便于多设备同步）。
+- 云端：Firestore `users/{uid}/marks/{id}`，安全规则限定只有本人能读写。
+- 会上传的内容：划线文字、评论、前后各 32 字、页面标题和网址（本地文件是文件路径）。不想上传：不登录，或在插件弹窗里关掉「同步到云端」。
+
+## 自己部署一套 Firebase
+
+1. 新建 Firebase 项目，开 Firestore、Authentication（邮箱/密码 + Google）。
+2. `cp ext/config.example.js ext/config.js` 并填上配置（`firebase apps:sdkconfig WEB` 可以拿到）；`web/.firebaserc` 改成你的项目 ID；`ext/manifest.json` 里 `externally_connectable` 的域名改成你的 Hosting 域名。在线标记页从 Hosting 自带的 `/__/firebase/init.json` 读配置，不用改。
+3. `cd web && firebase deploy --only firestore:rules,hosting`
+4. 把 `ext/render.js`、`ext/marks.css` 改动后同步复制到 `web/public/`。
+
+> 仓库里不放任何 key / token。Firebase 的 Web `apiKey` 本身会下发到浏览器，数据安全靠 `firestore.rules`。

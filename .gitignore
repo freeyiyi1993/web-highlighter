@@ -1,0 +1,6 @@
+test/
+*.zip
+.firebase/
+.DS_Store
+.handoff/
+ext/config.js

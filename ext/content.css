@@ -1,0 +1,14 @@
+mark.__wh_mark { color: inherit !important; padding: 0 !important; border-radius: 2px; cursor: pointer; }
+mark.__wh_mark.__wh_flash { outline: 2px solid #e8590c; outline-offset: 1px; }
+#__wh_bar { position: absolute; z-index: 2147483647; display: flex; gap: 6px; padding: 6px 8px; background: #212529; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.25); font: 13px/1 -apple-system, sans-serif; }
+#__wh_bar button { all: unset; width: 18px; height: 18px; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); }
+#__wh_bar button:hover { transform: scale(1.15); }
+#__wh_bar button.__wh_del { width: auto; height: 18px; padding: 0 4px; border-radius: 4px; color: #fff; box-shadow: none; line-height: 18px; }
+mark.__wh_mark.__wh_noted { border-bottom: 2px dotted #495057; }
+#__wh_bar.__wh_editor { flex-direction: column; gap: 8px; width: 280px; }
+#__wh_bar .__wh_row { display: flex; gap: 6px; align-items: center; }
+#__wh_bar .__wh_row .__wh_del { margin-left: auto; }
+#__wh_bar .__wh_foot { justify-content: flex-end; }
+#__wh_bar button.__wh_on { box-shadow: 0 0 0 2px #fff; }
+#__wh_bar textarea { all: unset; box-sizing: border-box; width: 100%; min-height: 54px; padding: 6px 8px; background: #fff; color: #212529; border-radius: 6px; font: 13px/1.5 -apple-system, "PingFang SC", sans-serif; white-space: pre-wrap; }
+#__wh_bar .__wh_foot .__wh_del { background: #1c7ed6; padding: 0 10px; }

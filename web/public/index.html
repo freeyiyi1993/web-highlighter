@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的划线 · 在线</title><link rel="stylesheet" href="marks.css">
+<style>#login{max-width:320px;margin:80px auto;background:#fff;padding:20px;border-radius:10px;border:1px solid #e9ecef}#login input,#login button{width:100%;box-sizing:border-box;padding:8px;margin-top:8px;border:1px solid #ced4da;border-radius:6px}#login button{background:#1c7ed6;color:#fff;border:0;cursor:pointer}#login button#google{background:#fff;color:#212529;border:1px solid #ced4da;font-weight:600}#login .or{text-align:center;color:#adb5bd;font-size:12px;margin:12px 0 0}#extok{max-width:360px;margin:80px auto;text-align:center}#err{color:#e03131;font-size:12px}</style></head>
+<body><div id="login" hidden><h3>我的划线</h3><button id="google">用 Google 登录</button><p class="or">或用邮箱登录</p><input id="email" type="email" placeholder="邮箱"><input id="pw" type="password" placeholder="密码"><button id="go">登录</button><p id="err"></p></div>
+<div id="extok" hidden><h3>✅ 插件已登录</h3><p style="color:#868e96">可以关掉这个页面了，划线会自动同步。</p></div>
+<div id="app" hidden><div class="top"><h1>我的划线</h1><input id="q" placeholder="搜索文字 / 评论 / 标题 / 网址"><span class="colors" id="colors"></span><button class="btn" id="out">退出</button><span class="stat" id="stat"></span></div><main id="list"></main></div>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getFirestore, collection, onSnapshot, doc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { render, COLORS } from './render.js';
+// 配置由 Firebase Hosting 自动提供，代码里不放 key
+const app = initializeApp(await (await fetch('/__/firebase/init.json')).json());
+const auth = getAuth(app), db = getFirestore(app), $ = (id) => document.getElementById(id);
+let marks = [], color = '', uid = null, unsub = null;
+const draw = () => { const r = render($('list'), marks, { q: $('q').value, color,
+  onOpen: (url) => url.startsWith('file:') ? (navigator.clipboard.writeText(url), alert('本地文件网页里打不开，路径已复制，粘贴到 Chrome 地址栏即可（插件会自动跳到划线处）。')) : window.open(url, '_blank'),
+  onDelete: (id) => updateDoc(doc(db, 'users', uid, 'marks', id), { deleted: true, updatedAt: Date.now() }) });
+  $('stat').textContent = `${r.pages} 个页面 · ${r.marks} 条划线`; };
+$('colors').innerHTML = `<button class="all on" data-c="">全部</button>` + Object.entries(COLORS).map(([c, v]) => `<button data-c="${c}" style="background:${v}"></button>`).join('');
+$('colors').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; color = b.dataset.c; $('colors').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); draw(); };
+$('q').oninput = draw;
+$('go').onclick = () => signInWithEmailAndPassword(auth, $('email').value.trim(), $('pw').value).catch((e) => ($('err').textContent = e.code));
+$('out').onclick = () => signOut(auth);
+$('google').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => ($('err').textContent = e.code));
+// 插件打开本页时带 ?ext=<插件ID>：登录后把会话交给插件
+const extId = new URLSearchParams(location.search).get('ext');
+async function handToExtension(u) {
+  try {
+    const r = await chrome.runtime.sendMessage(extId, { type: 'session', uid: u.uid, email: u.email, refreshToken: u.refreshToken });
+    if (!r?.ok) throw new Error(r?.error || '插件没有响应');
+    $('login').hidden = true; $('app').hidden = true; $('extok').hidden = false;
+  } catch (e) { $('err').textContent = '交给插件失败：' + e.message; }
+}
+onAuthStateChanged(auth, (u) => {
+  if (u && extId) return handToExtension(u);
+  $('login').hidden = !!u; $('app').hidden = !u; unsub?.(); uid = u?.uid;
+  if (u) unsub = onSnapshot(collection(db, 'users', u.uid, 'marks'), (s) => { marks = s.docs.map((d) => d.data()); draw(); });
+});
+</script></body></html>

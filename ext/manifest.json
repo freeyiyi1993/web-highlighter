@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "划线标注 Web Highlighter",
+  "version": "0.2.0",
+  "description": "在任意网页 / 本地 HTML 上多色划线，重开自动恢复，标记页统一查看，可同步到 Firebase。",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "划线标注"
+  },
+  "commands": {
+    "open-marks": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "打开标记页"
+    }
+  },
+  "externally_connectable": {
+    "matches": [
+      "https://web-highlighter-7afa.web.app/*"
+    ]
+  }
+}
