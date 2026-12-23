@@ -71,3 +71,7 @@ python e2e/test_e2e.py        # 约 40 秒，17 项；会建一个临时邮箱�
 4. 把 `ext/render.js`、`ext/marks.css` 改动后同步复制到 `web/public/`。
 
 > 仓库里不放任何 key / token。Firebase 的 Web `apiKey` 本身会下发到浏览器，数据安全靠 `firestore.rules`。
+
+## 许可
+
+[MIT](LICENSE)
