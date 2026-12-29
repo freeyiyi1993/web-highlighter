@@ -124,6 +124,7 @@ try:
         web2.goto(WEB); web2.wait_for_timeout(5000)
         if web2.locator('#login').is_visible():
             web2.click('#tab-email'); web2.fill('#email', EMAIL); web2.fill('#pw', PW); web2.click('#go'); web2.wait_for_timeout(5000)
+        web2.click('[data-all="1"]')  # 默认只展开最近划线的网页，先全部展开
         check('在线标记页显示云端划线', '这是要划线的关键句子' in web2.evaluate('document.body.innerText'))
 
         # 8. 关掉同步 → 新划线不再上传
