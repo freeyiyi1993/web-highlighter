@@ -57,7 +57,9 @@ try:
         # 1. 弹窗：未登录时能看到登录按钮
         pop = ctx.new_page(); watch(pop, 'popup')
         pop.goto(f'chrome-extension://{ext_id}/popup.html'); pop.wait_for_timeout(800)
-        check('弹窗未登录：显示「用 Google 登录」和邮箱表单', pop.locator('#google').is_visible() and pop.locator('#email').is_visible())
+        google = pop.locator('#google').is_visible()
+        pop.click('#tab-email')
+        check('弹窗未登录：Google 和邮箱两种登录可切换', google and pop.locator('#email').is_visible())
 
         # 2. 弹窗邮箱注册 → 插件拿到有效令牌并同步成功
         pop.fill('#email', EMAIL); pop.fill('#pw', PW); pop.click('#signup'); pop.wait_for_timeout(3000)
@@ -75,7 +77,7 @@ try:
         # 4. 在线页 ?ext= 登录 → 交给插件（Google 登录走同一段交接代码）
         web = ctx.new_page(); watch(web, 'web')
         web.goto(f'{WEB}/?ext={ext_id}'); web.wait_for_selector('#login:not([hidden])', timeout=15000)
-        web.fill('#email', EMAIL); web.fill('#pw', PW); web.click('#go')
+        web.click('#tab-email'); web.fill('#email', EMAIL); web.fill('#pw', PW); web.click('#go')
         try: web.wait_for_selector('#extok:not([hidden])', timeout=15000); ok = True
         except Exception: ok = False
         check('在线页登录后显示「插件已登录」', ok, web.evaluate("document.getElementById('err').textContent"))
@@ -121,7 +123,7 @@ try:
         web2 = ctx.new_page(); watch(web2, 'web2')
         web2.goto(WEB); web2.wait_for_timeout(5000)
         if web2.locator('#login').is_visible():
-            web2.fill('#email', EMAIL); web2.fill('#pw', PW); web2.click('#go'); web2.wait_for_timeout(5000)
+            web2.click('#tab-email'); web2.fill('#email', EMAIL); web2.fill('#pw', PW); web2.click('#go'); web2.wait_for_timeout(5000)
         check('在线标记页显示云端划线', '这是要划线的关键句子' in web2.evaluate('document.body.innerText'))
 
         # 8. 关掉同步 → 新划线不再上传

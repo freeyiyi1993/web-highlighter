@@ -6,6 +6,15 @@
 
   const t = (key, ...args) => chrome.i18n.getMessage(key, args.map(String)); // 文案在 _locales/
   const COLORS = { yellow: '#ffe066', green: '#b2f2bb', blue: '#a5d8ff', pink: '#fcc2d7', orange: '#ffc078' };
+  const NAMES = { yellow: t('yellow'), green: t('green'), blue: t('blue'), pink: t('pink'), orange: t('orange') };
+  const CHECK = ['M5 12.5l5 5L19 7.5', 14, 3], TRASH = ['M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', 18, 1.8];
+  // 不用 innerHTML：有些网站（如 Google 系）的 Trusted Types 策略会拦
+  function svg([d, size, width]) {
+    const make = (name, attrs) => { const el = document.createElementNS('http://www.w3.org/2000/svg', name); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
+    const el = make('svg', { 'aria-hidden': 'true', width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    el.append(make('path', { d }));
+    return el;
+  }
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'TEMPLATE', 'svg']);
   const CTX = 32;
   const pageUrl = () => location.href.split('#')[0];
@@ -130,12 +139,17 @@
     bar.style.left = Math.max(8, Math.min(rect.left + window.scrollX + rect.width / 2 - bar.offsetWidth / 2,
       window.scrollX + document.documentElement.clientWidth - bar.offsetWidth - 8)) + 'px';
   }
-  function btn(parent, { color, label, title, active, run }) {
+  function btn(parent, { color, icon, label, cls, active, run }) {
     const el = document.createElement('button');
-    el.title = title || label || color;
-    if (color) { el.style.background = COLORS[color]; el.dataset.c = color; el.classList.toggle('__wh_on', !!active); }
-    else { el.className = '__wh_del'; el.textContent = label; }
+    el.type = 'button';
+    if (color) {
+      el.dataset.c = color; el.classList.toggle('__wh_on', !!active);
+      const dot = document.createElement('span');
+      dot.style.background = COLORS[color]; dot.append(svg(CHECK)); el.append(dot);
+    } else { el.className = cls; el.append(icon ? svg(icon) : label); }
+    if (color || icon) { el.title = color ? NAMES[color] : label; el.setAttribute('aria-label', el.title); }
     el.addEventListener('mousedown', (ev) => { ev.preventDefault(); ev.stopPropagation(); run(); });
+    el.addEventListener('click', (ev) => { if (ev.detail === 0) run(); }); // 键盘触发的点击没有 mousedown
     parent.appendChild(el);
     return el;
   }
@@ -162,18 +176,23 @@
     bar.className = '__wh_editor';
     const row = document.createElement('div');
     row.className = '__wh_row';
-    for (const c of Object.keys(COLORS)) btn(row, { color: c, title: t('changeColor', c), active: c === cur.color, run: () => {
+    for (const c of Object.keys(COLORS)) btn(row, { color: c, active: c === cur.color, run: () => {
       marks.forEach((x) => (x.style.background = COLORS[c]));
       row.querySelectorAll('button[data-c]').forEach((b) => b.classList.toggle('__wh_on', b.dataset.c === c));
       patch(id, { color: c });
     } });
-    btn(row, { label: t('delete'), title: t('deleteTitle'), run: () => { hideBar(false); unwrap(id); patch(id, { deleted: true }); } });
+    btn(row, { icon: TRASH, label: t('deleteTitle'), cls: '__wh_del', run: () => { hideBar(false); unwrap(id); patch(id, { deleted: true }); } });
     const ta = document.createElement('textarea');
     ta.placeholder = t('notePlaceholder');
+    ta.setAttribute('aria-label', ta.placeholder);
     ta.value = cur.note || '';
     const foot = document.createElement('div');
     foot.className = '__wh_row __wh_foot';
-    btn(foot, { label: t('save'), run: () => hideBar(true) });
+    for (const [key, text] of [['↵', t('save')], ['⇧↵', t('newLine')], ['Esc', t('cancel')]]) {
+      const hint = document.createElement('span'), b = document.createElement('b');
+      b.textContent = key; hint.append(b, ' ' + text); foot.append(hint);
+    }
+    btn(foot, { label: t('save'), cls: '__wh_save', run: () => hideBar(true) });
     barClose = async () => {
       const note = ta.value.trim();
       if (note !== (cur.note || '')) { setNote(id, note); await patch(id, { note }); }

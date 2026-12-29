@@ -23,7 +23,7 @@ Chrome 插件：在任意网页或本地 HTML 上选中文字、用 5 种颜色�
 
 1. 打开 [Chrome 应用商店页面](https://chromewebstore.google.com/detail/ocpgbcnplmeebolmboaiipfidipbdffc)，点「添加至 Chrome」。
 2. 要在本地 HTML 上使用：打开 `chrome://extensions`，在插件卡片上点「详细信息」，打开「允许访问文件网址」。
-3. 点工具栏的插件图标 →「用 Google 登录」（或邮箱注册 / 登录）。不登录也能用，只是数据只存在本机。
+3. 点工具栏的插件图标，选 Google 或邮箱登录。不登录也能用，只是数据只存在本机。
 
 ## 使用
 
@@ -31,14 +31,17 @@ Chrome 插件：在任意网页或本地 HTML 上选中文字、用 5 种颜色�
 |---|---|
 | 划线 | 选中文字 → 弹出 5 个色点 → 点一个颜色 |
 | 写评论 | 选完颜色会紧接着弹出评论框：写了按 Enter 保存（Shift+Enter 换行），不写直接 Esc 或点别处 |
-| 改颜色 / 改评论 / 删除 | 点已经划过的地方 → 同一个面板里改颜色、改评论，或点「删除」 |
-| 看评论 | 有评论的划线底下带虚线，鼠标悬停显示评论；标记页里评论显示在划线下面 |
-| 看所有划线 | 插件图标 →「打开标记页」，或快捷键 `Alt+Shift+M` |
+| 改颜色 / 改评论 / 删除 | 点已经划过的地方 → 同一个面板里改颜色、改评论，或点垃圾桶删除 |
+| 看评论 | 有评论的划线底下带下划线，鼠标悬停显示评论；标记页里评论显示在划线下面 |
+| 看所有划线 | 插件图标 →「打开我的划线」，或快捷键 `Alt+Shift+M` |
 | 跳回原文 | 在标记页点任意一条，会打开原网页并滚到那一处、闪一下 |
-| 搜索 / 筛选 | 标记页顶部搜索框（搜文字、标题、网址）和颜色筛选 |
+| 展开 / 收起 | 标记页按网页分组，默认一次只展开一个；点「全部展开」可同时看所有 |
+| 搜索 / 筛选 | 标记页顶部搜索框（搜文字、评论、标题、网址）和颜色筛选，结果自动展开 |
+| 翻页 | 标记页底部显示总数，可选每页 10 / 20 / 50 个网页 |
+| 删除整个网页的划线 | 点标记页里该网页右侧的垃圾桶，10 秒内可撤销 |
 | 换电脑查看 | 打开在线标记页，用同一个账号登录 |
-| 不想上传 | 插件图标 → 取消勾选「同步到云端」，之后只存本机 |
-| 手动同步 | 插件图标 →「立即同步」；打开标记页、Chrome 启动时也会自动同步 |
+| 不想上传 | 不登录，或登录后在插件图标里关掉「同步到云端」，之后只存本机 |
+| 手动同步 | 点插件弹窗或标记页右上角的同步图标；打开标记页、Chrome 启动时也会自动同步 |
 
 划线靠「原文 + 前后各 32 个字」定位，所以同一个词在页面里出现多次也能找回正确的那一处；如果网页内容被改掉了，对应的划线在页面上找不回，但仍会留在标记页里。
 
@@ -76,7 +79,7 @@ Chrome 插件：在任意网页或本地 HTML 上选中文字、用 5 种颜色�
 5. Chrome 打开 `chrome://extensions`，右上角打开「开发者模式」，点「加载已解压的扩展程序」，选 `ext` 文件夹。
 6. 本地 HTML 权限和登录，同「安装」的第 2、3 步。
 
-改动 `ext/render.js`、`ext/marks.css` 后，要同步复制到 `web/public/`。
+改动 `ext/render.js`、`ext/marks.css`、`ext/icons/icon128.png` 后，要同步复制到 `web/public/`。
 
 > 仓库里不放任何 key / token。Firebase 的 Web `apiKey` 本身会下发到浏览器，数据安全靠 `firestore.rules`。
 
@@ -89,7 +92,7 @@ ext/                 Chrome 插件（Manifest V3，纯 JS，无需构建）
   content.js         划线、恢复、色板
   background.js      Firebase 登录与 Firestore 双向同步（REST）
   marks.html/js      插件内的标记页
-  render.js          标记页渲染（插件和在线页共用）
+  render.js          标记页界面（插件和在线页共用）
   popup.html/js      工具栏弹窗：登录、同步
   _locales/          中英文界面文字（i18n.js 负责填进弹窗和标记页）
   config.example.js  Firebase 配置模板（复制成 config.js 再填，config.js 不进 git）
@@ -97,7 +100,8 @@ web/                 Firebase 部署内容
   public/            在线标记页（Firebase Hosting），中英文文字在 i18n.js
   firestore.rules    每个账号只能读写自己的划线
 e2e/test_e2e.py      端到端自测（真实加载插件）
-e2e/test_i18n.py     中英文界面自测（不需要 Firebase）
+e2e/test_i18n.py     中英文界面和标记页操作自测（不需要 Firebase）
+assets/              图标源文件（icon-small.svg 用于 16 和 32 像素）
 ```
 
 ### 自测
@@ -105,7 +109,7 @@ e2e/test_i18n.py     中英文界面自测（不需要 Firebase）
 ```bash
 pip install playwright && playwright install chromium
 python e2e/test_e2e.py        # 约 40 秒，17 项；会建一个临时邮箱账号，跑完删掉
-python e2e/test_i18n.py       # 中英文界面，30 项；不需要 Firebase 配置
+python e2e/test_i18n.py       # 中英文界面和标记页操作，70 项；不需要 Firebase 配置
 ```
 
 覆盖：弹窗注册 / 登录 / 退出、在线页登录交给插件（和 Google 登录同一段代码）、令牌过期续期、划线 + 评论上云、连续改评论不被旧版本覆盖、重开页面恢复、在线页可见、关闭同步不上传。Google 账号弹窗本身需要真账号，手动验。

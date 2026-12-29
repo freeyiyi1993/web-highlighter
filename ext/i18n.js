@@ -3,3 +3,4 @@ globalThis.t = (key, ...args) => chrome.i18n.getMessage(key, args.map(String));
 document.documentElement.lang = t('dateLocale');
 document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
 document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder)));
+document.querySelectorAll('[data-i18n-label]').forEach((el) => { el.title = t(el.dataset.i18nLabel); el.setAttribute('aria-label', el.title); });

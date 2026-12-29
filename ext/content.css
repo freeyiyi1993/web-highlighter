@@ -1,14 +1,27 @@
 mark.__wh_mark { color: inherit !important; padding: 0 !important; border-radius: 2px; cursor: pointer; }
-mark.__wh_mark.__wh_flash { outline: 2px solid #e8590c; outline-offset: 1px; }
-#__wh_bar { position: absolute; z-index: 2147483647; display: flex; gap: 6px; padding: 6px 8px; background: #212529; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.25); font: 13px/1 -apple-system, sans-serif; }
-#__wh_bar button { all: unset; width: 18px; height: 18px; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); }
-#__wh_bar button:hover { transform: scale(1.15); }
-#__wh_bar button.__wh_del { width: auto; height: 18px; padding: 0 4px; border-radius: 4px; color: #fff; box-shadow: none; line-height: 18px; }
-mark.__wh_mark.__wh_noted { border-bottom: 2px dotted #495057; }
-#__wh_bar.__wh_editor { flex-direction: column; gap: 8px; width: 280px; }
-#__wh_bar .__wh_row { display: flex; gap: 6px; align-items: center; }
-#__wh_bar .__wh_row .__wh_del { margin-left: auto; }
-#__wh_bar .__wh_foot { justify-content: flex-end; }
-#__wh_bar button.__wh_on { box-shadow: 0 0 0 2px #fff; }
-#__wh_bar textarea { all: unset; box-sizing: border-box; width: 100%; min-height: 54px; padding: 6px 8px; background: #fff; color: #212529; border-radius: 6px; font: 13px/1.5 -apple-system, "PingFang SC", sans-serif; white-space: pre-wrap; }
-#__wh_bar .__wh_foot .__wh_del { background: #1c7ed6; padding: 0 10px; }
+mark.__wh_mark.__wh_flash { outline: 2px solid #2a9d82; outline-offset: 1px; }
+mark.__wh_mark.__wh_noted { border-bottom: 2px solid #21403a; }
+/* 浮动面板直接插在别人的网页里：先清掉网页自己的样式，再写我们的 */
+#__wh_bar, #__wh_bar *:not(svg, svg *) { all: unset; box-sizing: border-box; }
+#__wh_bar { position: absolute; z-index: 2147483647; display: flex; padding: 0 6px; background: #fff; color: #21403a; border: 1px solid #c5dad3; border-radius: 12px; box-shadow: 0 8px 24px rgba(33, 64, 58, .16); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; text-align: left; color-scheme: light; }
+#__wh_bar svg { display: block; flex: none; margin: 0; }
+#__wh_bar button { flex: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#__wh_bar button:focus-visible { outline: 2px solid #0f7560; outline-offset: -2px; border-radius: 10px; }
+#__wh_bar button[data-c] { width: 38px; height: 44px; }
+#__wh_bar button[data-c] > span { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(33, 64, 58, .16); }
+#__wh_bar button[data-c]:hover > span { transform: scale(1.12); }
+#__wh_bar button[data-c] svg { display: none; }
+#__wh_bar button.__wh_on > span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #21403a; }
+#__wh_bar button.__wh_on svg { display: block; }
+#__wh_bar.__wh_editor { flex-direction: column; gap: 8px; width: 336px; padding: 6px 12px 12px; }
+#__wh_bar .__wh_row { display: flex; align-items: center; margin: 0 -6px; }
+#__wh_bar .__wh_del { width: 44px; height: 44px; margin-left: auto; border-radius: 10px; color: #526d66; }
+#__wh_bar .__wh_del:hover { background: #e7f5f0; color: #21403a; }
+#__wh_bar textarea { display: block; width: 100%; height: 76px; padding: 9px 12px; background: #fff; border: 1px solid #7f9a92; border-radius: 10px; font-size: 14px; line-height: 21px; white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; cursor: text; }
+#__wh_bar textarea:focus { border-color: #0f7560; box-shadow: 0 0 0 1px #0f7560; }
+#__wh_bar textarea::placeholder { color: #526d66; opacity: 1; }
+#__wh_bar .__wh_foot { gap: 12px; margin: 0; font-size: 12px; line-height: 16px; color: #526d66; }
+#__wh_bar .__wh_foot span { white-space: nowrap; }
+#__wh_bar .__wh_foot b { font-weight: 600; color: #21403a; }
+#__wh_bar .__wh_save { height: 36px; margin-left: auto; padding: 0 16px; border-radius: 10px; background: #c9f0e3; color: #0b5444; font-size: 14px; font-weight: 600; }
+#__wh_bar .__wh_save:hover { background: #b8e9d8; }
