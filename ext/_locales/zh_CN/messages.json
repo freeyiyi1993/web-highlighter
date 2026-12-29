@@ -1,0 +1,113 @@
+{
+  "extName": {
+    "message": "划线标注 Web Highlighter"
+  },
+  "extDescription": {
+    "message": "在任意网页 / 本地 HTML 上多色划线，重开自动恢复，标记页统一查看，可同步到 Firebase。"
+  },
+  "actionTitle": {
+    "message": "划线标注"
+  },
+  "openMarks": {
+    "message": "打开标记页"
+  },
+  "dateLocale": {
+    "message": "zh-CN"
+  },
+  "delete": {
+    "message": "删除"
+  },
+  "deleteTitle": {
+    "message": "删除这条划线"
+  },
+  "changeColor": {
+    "message": "改成 $1"
+  },
+  "notePlaceholder": {
+    "message": "写点评论（可不写）… Enter 保存 · Shift+Enter 换行 · Esc 取消"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "myMarks": {
+    "message": "我的划线"
+  },
+  "searchPlaceholder": {
+    "message": "搜索文字 / 评论 / 标题 / 网址"
+  },
+  "all": {
+    "message": "全部"
+  },
+  "sync": {
+    "message": "同步"
+  },
+  "syncing": {
+    "message": "同步中…"
+  },
+  "syncFailed": {
+    "message": "同步（$1）"
+  },
+  "stats": {
+    "message": "$1 个页面 · $2 条划线"
+  },
+  "localFile": {
+    "message": "本地文件"
+  },
+  "markCount": {
+    "message": "$1 条"
+  },
+  "empty": {
+    "message": "还没有划线。到任意网页选中文字，点颜色就能标。"
+  },
+  "syncToCloud": {
+    "message": "同步到云端（关掉则只存本机）"
+  },
+  "signedInAs": {
+    "message": "已登录"
+  },
+  "lastSync": {
+    "message": "上次同步 $1"
+  },
+  "syncNow": {
+    "message": "立即同步"
+  },
+  "onlineMarks": {
+    "message": "在线标记页"
+  },
+  "signOut": {
+    "message": "退出登录"
+  },
+  "signInHint": {
+    "message": "登录后划线会同步到云端，换电脑也能看。不登录也能本机使用。"
+  },
+  "googleSignIn": {
+    "message": "用 Google 登录"
+  },
+  "orEmail": {
+    "message": "或用邮箱"
+  },
+  "email": {
+    "message": "邮箱"
+  },
+  "password": {
+    "message": "密码（至少 6 位）"
+  },
+  "signIn": {
+    "message": "登录"
+  },
+  "signUp": {
+    "message": "注册"
+  },
+  "synced": {
+    "message": "已同步：拉下 $1，推上 $2"
+  },
+  "errSyncOff": {
+    "message": "云同步已关闭"
+  },
+  "errSignedOut": {
+    "message": "未登录"
+  },
+  "errSession": {
+    "message": "会话无效"
+  }
+}

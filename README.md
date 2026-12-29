@@ -8,7 +8,7 @@ Chrome 插件：在任意网页或本地 HTML 上选中文字、用 5 种颜色�
 - 在线标记页：https://web-highlighter-7afa.web.app
 - 支持：在线网页、本地 `.html` 文件
 - 不支持：本地 PDF（Chrome 自带的 PDF 阅读器不允许任何插件在上面标注）
-- 界面语言：目前只有中文
+- 界面语言：中文和英文，跟随浏览器语言自动切换（0.3.0 版起）
 
 ## 选择适合你的方式
 
@@ -75,11 +75,13 @@ ext/                 Chrome 插件（Manifest V3，纯 JS，无需构建）
   marks.html/js      插件内的标记页
   render.js          标记页渲染（插件和在线页共用）
   popup.html/js      工具栏弹窗：登录、同步
+  _locales/          中英文界面文字（i18n.js 负责填进弹窗和标记页）
   config.example.js  Firebase 配置模板（复制成 config.js 再填，config.js 不进 git）
 web/                 Firebase 部署内容
-  public/            在线标记页（Firebase Hosting）
+  public/            在线标记页（Firebase Hosting），中英文文字在 i18n.js
   firestore.rules    每个账号只能读写自己的划线
 e2e/test_e2e.py      端到端自测（真实加载插件）
+e2e/test_i18n.py     中英文界面自测（不需要 Firebase）
 ```
 
 ### 自测
@@ -87,6 +89,7 @@ e2e/test_e2e.py      端到端自测（真实加载插件）
 ```bash
 pip install playwright && playwright install chromium
 python e2e/test_e2e.py        # 约 40 秒，17 项；会建一个临时邮箱账号，跑完删掉
+python e2e/test_i18n.py       # 中英文界面，30 项；不需要 Firebase 配置
 ```
 
 覆盖：弹窗注册 / 登录 / 退出、在线页登录交给插件（和 Google 登录同一段代码）、令牌过期续期、划线 + 评论上云、连续改评论不被旧版本覆盖、重开页面恢复、在线页可见、关闭同步不上传。Google 账号弹窗本身需要真账号，手动验。

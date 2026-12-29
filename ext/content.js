@@ -4,6 +4,7 @@
   if (window.__whLoaded) return;
   window.__whLoaded = true;
 
+  const t = (key, ...args) => chrome.i18n.getMessage(key, args.map(String)); // 文案在 _locales/
   const COLORS = { yellow: '#ffe066', green: '#b2f2bb', blue: '#a5d8ff', pink: '#fcc2d7', orange: '#ffc078' };
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'TEMPLATE', 'svg']);
   const CTX = 32;
@@ -161,18 +162,18 @@
     bar.className = '__wh_editor';
     const row = document.createElement('div');
     row.className = '__wh_row';
-    for (const c of Object.keys(COLORS)) btn(row, { color: c, title: '改成 ' + c, active: c === cur.color, run: () => {
+    for (const c of Object.keys(COLORS)) btn(row, { color: c, title: t('changeColor', c), active: c === cur.color, run: () => {
       marks.forEach((x) => (x.style.background = COLORS[c]));
       row.querySelectorAll('button[data-c]').forEach((b) => b.classList.toggle('__wh_on', b.dataset.c === c));
       patch(id, { color: c });
     } });
-    btn(row, { label: '删除', title: '删除这条划线', run: () => { hideBar(false); unwrap(id); patch(id, { deleted: true }); } });
+    btn(row, { label: t('delete'), title: t('deleteTitle'), run: () => { hideBar(false); unwrap(id); patch(id, { deleted: true }); } });
     const ta = document.createElement('textarea');
-    ta.placeholder = '写点评论（可不写）… Enter 保存 · Shift+Enter 换行 · Esc 取消';
+    ta.placeholder = t('notePlaceholder');
     ta.value = cur.note || '';
     const foot = document.createElement('div');
     foot.className = '__wh_row __wh_foot';
-    btn(foot, { label: '保存', run: () => hideBar(true) });
+    btn(foot, { label: t('save'), run: () => hideBar(true) });
     barClose = async () => {
       const note = ta.value.trim();
       if (note !== (cur.note || '')) { setNote(id, note); await patch(id, { note }); }
