@@ -17,7 +17,7 @@ A Chrome extension for highlighting text on any web page or local HTML file. Pic
 | For | Everyone, no technical knowledge needed | People who want to manage their own cloud data |
 | Start | Install from the Chrome Web Store, see [Install](#install) | Create your own Firebase project, see [Deploy it yourself](#deploy-it-yourself) |
 | Cloud data lives in | A Firebase project run by the author | Your own Firebase project |
-| Cost | Free | Your own Firebase usage, which has a free quota |
+| Cost | Free | Your own Firebase usage, which has a [free quota](#cloud-storage-and-free-quota) |
 
 ## Install
 
@@ -48,6 +48,22 @@ Highlights are located by the original text plus 32 characters on each side, so 
 - The Chrome Web Store version keeps cloud data in a Firebase project run by the author. To manage it entirely yourself, [deploy it yourself](#deploy-it-yourself).
 - Cloud: Firestore `users/{uid}/marks/{id}`. Security rules allow only the owner to read and write.
 - What is uploaded: highlighted text, comments, 32 characters on each side, page title and URL (the file path for local files). To upload nothing, don't sign in, or turn off "Sync to cloud" in the popup.
+
+## Cloud storage and free quota
+
+Cloud data is stored in Cloud Firestore, a document database in Google Firebase. All users of one Firebase project [share a single free quota](https://firebase.google.com/docs/firestore/quotas): 50,000 reads, 20,000 writes and 20,000 deletes per day, 1 GiB of storage, and 10 GiB of traffic per month.
+
+Reads usually run out first, because every sync reads all of that user's highlights. Starting Chrome and opening the marks page both trigger a sync. **Estimate**, assuming 2 syncs per user per day:
+
+| Highlights per user | Active users per day within the free quota |
+|---|---|
+| 50 | about 500 |
+| 100 | about 250 |
+| 250 | about 100 |
+
+- Only users who are signed in with sync on and active that day count. Users who are signed out or have sync off use no quota, so there is no limit on them.
+- Formula: 50,000 ÷ (syncs per day × highlights per user). This is an estimate, not a measurement. More frequent syncs or heavy use of the online marks page lower the number.
+- Quota figures checked on 2026-12-29. Firebase's website has the current ones.
 
 ## Deploy it yourself
 
