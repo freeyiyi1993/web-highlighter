@@ -1,19 +1,29 @@
 # Web Highlighter 划线标注
 
+中文 | [English](README.en.md)
+
 Chrome 插件：在任意网页或本地 HTML 上选中文字、用 5 种颜色划线、给划线写评论，重开页面自动恢复，标记页统一查看所有划过的内容；登录后同步到 Firebase，换电脑也能看。
 
+- **安装：[Chrome 应用商店](https://chromewebstore.google.com/detail/ocpgbcnplmeebolmboaiipfidipbdffc)**
 - 在线标记页：https://web-highlighter-7afa.web.app
 - 支持：在线网页、本地 `.html` 文件
 - 不支持：本地 PDF（Chrome 自带的 PDF 阅读器不允许任何插件在上面标注）
+- 界面语言：目前只有中文
 
-## 安装（约 1 分钟）
+## 选择适合你的方式
 
-1. 下载本仓库（Code → Download ZIP）并解压到一个会长期保留的位置（插件从这个文件夹运行，删了就失效）。
-   把 `ext/config.example.js` 复制成 `ext/config.js`，填上你自己的 Firebase 配置（见文末「自己部署一套 Firebase」）。仓库里不带任何 key。
-2. Chrome 地址栏打开 `chrome://extensions`，右上角打开「开发者模式」。
-3. 把仓库里的 `ext` 文件夹拖进这个页面（或点「加载已解压的扩展程序」选 `ext`）。
-4. 在插件卡片上点「详细信息」，打开「允许访问文件网址」——不开的话本地 HTML 上用不了。
-5. 点工具栏的插件图标 →「用 Google 登录」（或邮箱注册 / 登录）。不登录也能用，只是数据只存在本机。
+| | 直接用插件（推荐） | 自己部署 |
+|---|---|---|
+| 适合谁 | 所有人，不需要懂技术 | 想自己掌管云端数据的人 |
+| 怎么开始 | 从 Chrome 应用商店安装，见下方「安装」 | 按「自己部署」一节，建自己的 Firebase 项目 |
+| 云端数据放在哪 | 作者维护的 Firebase | 你自己的 Firebase |
+| 费用 | 免费 | 按你自己的 Firebase 用量计，有免费额度 |
+
+## 安装
+
+1. 打开 [Chrome 应用商店页面](https://chromewebstore.google.com/detail/ocpgbcnplmeebolmboaiipfidipbdffc)，点「添加至 Chrome」。
+2. 要在本地 HTML 上使用：打开 `chrome://extensions`，在插件卡片上点「详细信息」，打开「允许访问文件网址」。
+3. 点工具栏的插件图标 →「用 Google 登录」（或邮箱注册 / 登录）。不登录也能用，只是数据只存在本机。
 
 ## 使用
 
@@ -32,7 +42,31 @@ Chrome 插件：在任意网页或本地 HTML 上选中文字、用 5 种颜色�
 
 划线靠「原文 + 前后各 32 个字」定位，所以同一个词在页面里出现多次也能找回正确的那一处；如果网页内容被改掉了，对应的划线在页面上找不回，但仍会留在标记页里。
 
-## 目录
+## 数据与隐私
+
+- 本机：`chrome.storage.local`，每条划线一个 key（`m:<id>`），删除是打标记（便于多设备同步）。
+- 商店版插件的云端数据放在作者维护的 Firebase 项目里；想完全自己掌管，可以[自己部署](#自己部署)。
+- 云端：Firestore `users/{uid}/marks/{id}`，安全规则限定只有本人能读写。
+- 会上传的内容：划线文字、评论、前后各 32 字、页面标题和网址（本地文件是文件路径）。不想上传：不登录，或在插件弹窗里关掉「同步到云端」。
+
+## 自己部署
+
+直接用商店版插件的话，不需要看这一节。
+
+1. 下载本仓库（Code → Download ZIP）并解压到一个会长期保留的位置（插件从这个文件夹运行，删了就失效）。
+2. 新建 Firebase 项目，开 Firestore、Authentication（邮箱/密码 + Google）和 Hosting。
+3. 把 `ext/config.example.js` 复制成 `ext/config.js`，填上你的配置（`firebase apps:sdkconfig WEB` 可以拿到）；`web/.firebaserc` 改成你的项目 ID；`ext/manifest.json` 里 `externally_connectable` 的域名改成你的 Hosting 域名。在线标记页从 Hosting 自带的 `/__/firebase/init.json` 读配置，不用改。
+4. `cd web && firebase deploy --only firestore:rules,hosting`
+5. Chrome 打开 `chrome://extensions`，右上角打开「开发者模式」，点「加载已解压的扩展程序」，选 `ext` 文件夹。
+6. 本地 HTML 权限和登录，同「安装」的第 2、3 步。
+
+改动 `ext/render.js`、`ext/marks.css` 后，要同步复制到 `web/public/`。
+
+> 仓库里不放任何 key / token。Firebase 的 Web `apiKey` 本身会下发到浏览器，数据安全靠 `firestore.rules`。
+
+## 开发
+
+### 目录
 
 ```
 ext/                 Chrome 插件（Manifest V3，纯 JS，无需构建）
@@ -48,7 +82,7 @@ web/                 Firebase 部署内容
 e2e/test_e2e.py      端到端自测（真实加载插件）
 ```
 
-## 自测
+### 自测
 
 ```bash
 pip install playwright && playwright install chromium
@@ -56,21 +90,6 @@ python e2e/test_e2e.py        # 约 40 秒，17 项；会建一个临时邮箱�
 ```
 
 覆盖：弹窗注册 / 登录 / 退出、在线页登录交给插件（和 Google 登录同一段代码）、令牌过期续期、划线 + 评论上云、连续改评论不被旧版本覆盖、重开页面恢复、在线页可见、关闭同步不上传。Google 账号弹窗本身需要真账号，手动验。
-
-## 数据与隐私
-
-- 本机：`chrome.storage.local`，每条划线一个 key（`m:<id>`），删除是打标记（便于多设备同步）。
-- 云端：Firestore `users/{uid}/marks/{id}`，安全规则限定只有本人能读写。
-- 会上传的内容：划线文字、评论、前后各 32 字、页面标题和网址（本地文件是文件路径）。不想上传：不登录，或在插件弹窗里关掉「同步到云端」。
-
-## 自己部署一套 Firebase
-
-1. 新建 Firebase 项目，开 Firestore、Authentication（邮箱/密码 + Google）。
-2. `cp ext/config.example.js ext/config.js` 并填上配置（`firebase apps:sdkconfig WEB` 可以拿到）；`web/.firebaserc` 改成你的项目 ID；`ext/manifest.json` 里 `externally_connectable` 的域名改成你的 Hosting 域名。在线标记页从 Hosting 自带的 `/__/firebase/init.json` 读配置，不用改。
-3. `cd web && firebase deploy --only firestore:rules,hosting`
-4. 把 `ext/render.js`、`ext/marks.css` 改动后同步复制到 `web/public/`。
-
-> 仓库里不放任何 key / token。Firebase 的 Web `apiKey` 本身会下发到浏览器，数据安全靠 `firestore.rules`。
 
 ## 许可
 
