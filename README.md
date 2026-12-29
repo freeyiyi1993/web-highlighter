@@ -1,19 +1,28 @@
 # Web Highlighter 划线标注
 
+中文 | [English](README.en.md)
+
 Chrome 插件：在任意网页或本地 HTML 上选中文字、用 5 种颜色划线、给划线写评论，重开页面自动恢复，标记页统一查看所有划过的内容；登录后同步到 Firebase，换电脑也能看。
 
+- **安装：[Chrome 应用商店](https://chromewebstore.google.com/detail/ocpgbcnplmeebolmboaiipfidipbdffc)**
 - 在线标记页：https://web-highlighter-7afa.web.app
 - 支持：在线网页、本地 `.html` 文件
 - 不支持：本地 PDF（Chrome 自带的 PDF 阅读器不允许任何插件在上面标注）
+- 界面语言：目前只有中文
 
-## 安装（约 1 分钟）
+## 安装
+
+1. 打开 [Chrome 应用商店页面](https://chromewebstore.google.com/detail/ocpgbcnplmeebolmboaiipfidipbdffc)，点「添加至 Chrome」。
+2. 要在本地 HTML 上使用：打开 `chrome://extensions`，在插件卡片上点「详细信息」，打开「允许访问文件网址」。
+3. 点工具栏的插件图标 →「用 Google 登录」（或邮箱注册 / 登录）。不登录也能用，只是数据只存在本机。
+
+### 从源码安装（开发者）
 
 1. 下载本仓库（Code → Download ZIP）并解压到一个会长期保留的位置（插件从这个文件夹运行，删了就失效）。
    把 `ext/config.example.js` 复制成 `ext/config.js`，填上你自己的 Firebase 配置（见文末「自己部署一套 Firebase」）。仓库里不带任何 key。
 2. Chrome 地址栏打开 `chrome://extensions`，右上角打开「开发者模式」。
 3. 把仓库里的 `ext` 文件夹拖进这个页面（或点「加载已解压的扩展程序」选 `ext`）。
-4. 在插件卡片上点「详细信息」，打开「允许访问文件网址」——不开的话本地 HTML 上用不了。
-5. 点工具栏的插件图标 →「用 Google 登录」（或邮箱注册 / 登录）。不登录也能用，只是数据只存在本机。
+4. 之后同上面的第 2、3 步。
 
 ## 使用
 
