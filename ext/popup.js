@@ -5,7 +5,7 @@ async function refresh() {
   $('syncbox').checked = s.syncEnabled;
   $('in').hidden = !s.syncEnabled || !s.email; $('out-box').hidden = !s.syncEnabled || !!s.email;
   $('who').textContent = s.email || '';
-  $('last').textContent = s.lastSync ? '上次同步 ' + new Date(s.lastSync).toLocaleString('zh-CN') : '';
+  $('last').textContent = s.lastSync ? t('lastSync', new Date(s.lastSync).toLocaleString(t('dateLocale'))) : '';
   $('web').onclick = () => chrome.tabs.create({ url: s.webUrl });
 }
 async function auth(type) {
@@ -19,6 +19,6 @@ $('google').onclick = async () => { const s = await send({ type: 'status' }); ch
 $('signin').onclick = () => auth('signin');
 $('signup').onclick = () => auth('signup');
 $('out').onclick = async () => { await send({ type: 'signout' }); refresh(); };
-$('sync').onclick = async () => { const r = await send({ type: 'sync' }); $('msg').textContent = r.ok ? `已同步：拉下 ${r.pulled}，推上 ${r.pushed}` : r.error; refresh(); };
+$('sync').onclick = async () => { const r = await send({ type: 'sync' }); $('msg').textContent = r.ok ? t('synced', r.pulled, r.pushed) : r.error; refresh(); };
 $('syncbox').onchange = async () => { const r = await send({ type: 'setSync', on: $('syncbox').checked }); $('msg').textContent = r.ok ? '' : r.error; refresh(); };
 refresh();

@@ -8,7 +8,7 @@ Chrome 插件：在任意网页或本地 HTML 上选中文字、用 5 种颜色�
 - 在线标记页：https://web-highlighter-7afa.web.app
 - 支持：在线网页、本地 `.html` 文件
 - 不支持：本地 PDF（Chrome 自带的 PDF 阅读器不允许任何插件在上面标注）
-- 界面语言：目前只有中文
+- 界面语言：中文和英文，跟随浏览器语言自动切换（0.3.0 版起）
 
 ## 选择适合你的方式
 
@@ -17,7 +17,7 @@ Chrome 插件：在任意网页或本地 HTML 上选中文字、用 5 种颜色�
 | 适合谁 | 所有人，不需要懂技术 | 想自己掌管云端数据的人 |
 | 怎么开始 | 从 Chrome 应用商店安装，见下方「安装」 | 按「自己部署」一节，建自己的 Firebase 项目 |
 | 云端数据放在哪 | 作者维护的 Firebase | 你自己的 Firebase |
-| 费用 | 免费 | 按你自己的 Firebase 用量计，有免费额度 |
+| 费用 | 免费 | 按你自己的 Firebase 用量计，有[免费额度](#云端存储与免费额度) |
 
 ## 安装
 
@@ -49,6 +49,22 @@ Chrome 插件：在任意网页或本地 HTML 上选中文字、用 5 种颜色�
 - 云端：Firestore `users/{uid}/marks/{id}`，安全规则限定只有本人能读写。
 - 会上传的内容：划线文字、评论、前后各 32 字、页面标题和网址（本地文件是文件路径）。不想上传：不登录，或在插件弹窗里关掉「同步到云端」。
 
+## 云端存储与免费额度
+
+云端数据存在 Google Firebase 的 Cloud Firestore（文档数据库）。整个 Firebase 项目的所有用户[共用一份免费额度](https://firebase.google.com/docs/firestore/quotas)：每天 5 万次读、2 万次写、2 万次删，存储 1 GiB，流量每月 10 GiB。
+
+最先用完的通常是读取次数，因为每次同步都会读一遍该用户的全部划线。启动 Chrome、打开标记页都会触发同步。按每人每天同步 2 次**估算**：
+
+| 人均划线数 | 免费额度内每天可支持的活跃用户 |
+|---|---|
+| 50 条 | 约 500 人 |
+| 100 条 | 约 250 人 |
+| 250 条 | 约 100 人 |
+
+- 只算当天使用且登录了云同步的用户。不登录或关闭同步的用户不占额度，人数不限。
+- 算法：50,000 ÷（每天同步次数 × 人均划线数）。这是估算，不是实测；同步更频繁或常开在线标记页，人数会更少。
+- 额度数据查于 2026-12-29，以 Firebase 官网为准。
+
 ## 自己部署
 
 直接用商店版插件的话，不需要看这一节。
@@ -75,11 +91,13 @@ ext/                 Chrome 插件（Manifest V3，纯 JS，无需构建）
   marks.html/js      插件内的标记页
   render.js          标记页渲染（插件和在线页共用）
   popup.html/js      工具栏弹窗：登录、同步
+  _locales/          中英文界面文字（i18n.js 负责填进弹窗和标记页）
   config.example.js  Firebase 配置模板（复制成 config.js 再填，config.js 不进 git）
 web/                 Firebase 部署内容
-  public/            在线标记页（Firebase Hosting）
+  public/            在线标记页（Firebase Hosting），中英文文字在 i18n.js
   firestore.rules    每个账号只能读写自己的划线
 e2e/test_e2e.py      端到端自测（真实加载插件）
+e2e/test_i18n.py     中英文界面自测（不需要 Firebase）
 ```
 
 ### 自测
@@ -87,6 +105,7 @@ e2e/test_e2e.py      端到端自测（真实加载插件）
 ```bash
 pip install playwright && playwright install chromium
 python e2e/test_e2e.py        # 约 40 秒，17 项；会建一个临时邮箱账号，跑完删掉
+python e2e/test_i18n.py       # 中英文界面，30 项；不需要 Firebase 配置
 ```
 
 覆盖：弹窗注册 / 登录 / 退出、在线页登录交给插件（和 Google 登录同一段代码）、令牌过期续期、划线 + 评论上云、连续改评论不被旧版本覆盖、重开页面恢复、在线页可见、关闭同步不上传。Google 账号弹窗本身需要真账号，手动验。

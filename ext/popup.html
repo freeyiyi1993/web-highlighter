@@ -1,16 +1,16 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><style>
+<!doctype html><html><head><meta charset="utf-8"><style>
 body{width:260px;margin:0;padding:14px;font:13px/1.5 -apple-system,"PingFang SC",sans-serif}
 button{width:100%;padding:7px;margin-top:6px;border:1px solid #ced4da;border-radius:6px;background:#fff;cursor:pointer}
 button.primary{background:#1c7ed6;color:#fff;border-color:#1c7ed6}
 input{width:100%;box-sizing:border-box;padding:6px 8px;margin-top:6px;border:1px solid #ced4da;border-radius:6px}
 .muted{color:#868e96;font-size:12px}.row{display:flex;gap:6px}.row button{flex:1}#msg{color:#e03131;font-size:12px}
 a{color:#1c7ed6}</style></head><body>
-<button class="primary" id="open">打开标记页</button>
-<label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="syncbox" style="width:auto;margin:0"> 同步到云端（关掉则只存本机）</label>
-<div id="in" hidden><p class="muted">已登录 <b id="who"></b><br><span id="last"></span></p>
-<button id="sync">立即同步</button><button id="web">在线标记页</button><button id="out">退出登录</button></div>
-<div id="out-box" hidden><p class="muted">登录后划线会同步到云端，换电脑也能看。不登录也能本机使用。</p>
-<button class="primary" id="google">用 Google 登录</button><p class="muted" style="text-align:center;margin:8px 0 0">或用邮箱</p>
-<input id="email" type="email" placeholder="邮箱"><input id="pw" type="password" placeholder="密码（至少 6 位）">
-<div class="row"><button id="signin">登录</button><button id="signup">注册</button></div></div>
-<p id="msg"></p><script src="popup.js"></script></body></html>
+<button class="primary" id="open" data-i18n="openMarks"></button>
+<label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="syncbox" style="width:auto;margin:0"> <span data-i18n="syncToCloud"></span></label>
+<div id="in" hidden><p class="muted"><span data-i18n="signedInAs"></span> <b id="who"></b><br><span id="last"></span></p>
+<button id="sync" data-i18n="syncNow"></button><button id="web" data-i18n="onlineMarks"></button><button id="out" data-i18n="signOut"></button></div>
+<div id="out-box" hidden><p class="muted" data-i18n="signInHint"></p>
+<button class="primary" id="google" data-i18n="googleSignIn"></button><p class="muted" style="text-align:center;margin:8px 0 0" data-i18n="orEmail"></p>
+<input id="email" type="email" data-i18n-placeholder="email"><input id="pw" type="password" data-i18n-placeholder="password">
+<div class="row"><button id="signin" data-i18n="signIn"></button><button id="signup" data-i18n="signUp"></button></div></div>
+<p id="msg"></p><script src="i18n.js"></script><script src="popup.js"></script></body></html>

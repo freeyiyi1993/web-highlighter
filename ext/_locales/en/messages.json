@@ -1,0 +1,113 @@
+{
+  "extName": {
+    "message": "Web Highlighter"
+  },
+  "extDescription": {
+    "message": "Highlight any web page or local HTML file in 5 colors, add comments, see everything on one page, and sync through Firebase."
+  },
+  "actionTitle": {
+    "message": "Web Highlighter"
+  },
+  "openMarks": {
+    "message": "Open marks page"
+  },
+  "dateLocale": {
+    "message": "en-US"
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "deleteTitle": {
+    "message": "Delete this highlight"
+  },
+  "changeColor": {
+    "message": "Change to $1"
+  },
+  "notePlaceholder": {
+    "message": "Add a comment (optional)… Enter to save · Shift+Enter for a new line · Esc to cancel"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "myMarks": {
+    "message": "My highlights"
+  },
+  "searchPlaceholder": {
+    "message": "Search text / comments / titles / URLs"
+  },
+  "all": {
+    "message": "All"
+  },
+  "sync": {
+    "message": "Sync"
+  },
+  "syncing": {
+    "message": "Syncing…"
+  },
+  "syncFailed": {
+    "message": "Sync ($1)"
+  },
+  "stats": {
+    "message": "Pages: $1 · Highlights: $2"
+  },
+  "localFile": {
+    "message": "Local file"
+  },
+  "markCount": {
+    "message": "Highlights: $1"
+  },
+  "empty": {
+    "message": "No highlights yet. Select text on any web page and click a color."
+  },
+  "syncToCloud": {
+    "message": "Sync to cloud (off: this computer only)"
+  },
+  "signedInAs": {
+    "message": "Signed in as"
+  },
+  "lastSync": {
+    "message": "Last synced $1"
+  },
+  "syncNow": {
+    "message": "Sync now"
+  },
+  "onlineMarks": {
+    "message": "Online marks page"
+  },
+  "signOut": {
+    "message": "Sign out"
+  },
+  "signInHint": {
+    "message": "Sign in to sync your highlights and see them on other computers. It also works on this computer without signing in."
+  },
+  "googleSignIn": {
+    "message": "Sign in with Google"
+  },
+  "orEmail": {
+    "message": "or use email"
+  },
+  "email": {
+    "message": "Email"
+  },
+  "password": {
+    "message": "Password (at least 6 characters)"
+  },
+  "signIn": {
+    "message": "Sign in"
+  },
+  "signUp": {
+    "message": "Sign up"
+  },
+  "synced": {
+    "message": "Synced: $1 downloaded, $2 uploaded"
+  },
+  "errSyncOff": {
+    "message": "Cloud sync is off"
+  },
+  "errSignedOut": {
+    "message": "Not signed in"
+  },
+  "errSession": {
+    "message": "Invalid session"
+  }
+}

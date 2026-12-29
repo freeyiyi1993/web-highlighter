@@ -2,6 +2,7 @@
 import { firebaseConfig as C, webUrl } from './config.js';
 
 const FS = `https://firestore.googleapis.com/v1/projects/${C.projectId}/databases/(default)/documents`;
+const t = (key) => chrome.i18n.getMessage(key); // 文案在 _locales/
 const pulling = new Set(); // 正在从云端写回本地的 id，避免回推
 
 // ---------- 登录 ----------
@@ -62,9 +63,9 @@ async function pushNow(m) {
 }
 
 async function sync() {
-  if (!(await syncOn())) return { ok: false, error: '云同步已关闭' };
+  if (!(await syncOn())) return { ok: false, error: t('errSyncOff') };
   const a = await token();
-  if (!a) return { ok: false, error: '未登录' };
+  if (!a) return { ok: false, error: t('errSignedOut') };
   const remote = new Map();
   let pageToken = '';
   do {
@@ -129,7 +130,7 @@ chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
   if (sender.origin !== webUrl || msg.type !== 'session') return;
   (async () => {
     await saveSession({ localId: msg.uid, email: msg.email, refreshToken: msg.refreshToken, expiresIn: 0 });
-    if (!(await token())) return { ok: false, error: '会话无效' };
+    if (!(await token())) return { ok: false, error: t('errSession') };
     return { ok: true, ...(await sync()) };
   })().catch((e) => ({ ok: false, error: String(e.message || e) })).then(reply);
   return true;
