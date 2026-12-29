@@ -36,7 +36,7 @@
     "message": "同步失败：$1"
   },
   "stats": {
-    "message": "共 $1 个网页 · $2 条划线"
+    "message": "显示第 $1–$2 个网页，共 $3 个"
   },
   "localFile": {
     "message": "本地文件"
@@ -135,12 +135,12 @@
     "message": "没有符合条件的划线，换个颜色或关键词试试。"
   },
   "pager": {
-    "message": "翻页"
-  },
-  "pageSize": {
-    "message": "每页显示几个网页"
+    "message": "分页"
   },
   "perPage": {
+    "message": "每页个数"
+  },
+  "sizeOption": {
     "message": "$1 个/页"
   },
   "prevPage": {

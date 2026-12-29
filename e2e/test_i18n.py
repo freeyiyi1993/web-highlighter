@@ -67,6 +67,7 @@ def marks_page(ctx, base, go, lang):
     pg.click('[data-f=next]'); ok('最后一页显示剩下 5 个，不能再往后', (page(), rows(), pg.locator('[data-f=next]').is_disabled()) == ('3', 5, True), (page(), rows()))
     ok('网址带不合法的 % 也能显示', 'https://web.test/100%' in pg.inner_text('#list'))
     pg.click('[data-f=prev]'); ok('上一页', page() == '2')
+    ok('显示当前范围和总数', pg.inner_text('.pager .total') in ('显示第 11–20 个网页，共 25 个', 'Showing web pages 11–20 of 25'), pg.inner_text('.pager .total'))
     pg.select_option('.pager select', '50'); ok('每页 50 个：一页显示全部', (page(), rows()) == ('1', 25), (page(), rows()))
     pg.click('[data-all=""]')
     pg.fill('#q', 'text 23-'); ok('搜索后自动展开结果', (rows(), opened()) == (1, 1))
@@ -77,6 +78,13 @@ def marks_page(ctx, base, go, lang):
     pg.click('#toast button'); pg.wait_for_timeout(300); ok('撤销后全部恢复', count() == 3, count())
     pg.fill('#q', ''); pg.click('[data-c=pink]'); ok('按颜色筛选', 0 < rows() < 25 and opened() == rows())
     pg.click('[data-c=pink]'); ok('再点一次取消筛选', rows() == 25)
+    pg.evaluate("() => chrome.storage.local.set(Object.fromEntries([...Array(425).keys()].map((i) => ['m:x' + i, { id: 'x' + i, url: `https://web.test/x${i}`, title: `More ${i}`, text: 'more', prefix: '', suffix: '', pos: 0, color: 'green', note: '', createdAt: 2, updatedAt: 1 }])))")
+    pg.wait_for_timeout(300); pg.select_option('.pager select', '10')
+    nums = lambda: ' '.join(pg.locator('.num, .gap').all_inner_texts())
+    ok('页码多时用省略号，第一页不能往前', (nums(), pg.locator('[data-f=prev]').is_disabled()) == ('1 2 3 4 5 … 45', True), nums())
+    if SHOTS: pg.locator('.pager').screenshot(path=SHOTS / f'{lang}-翻页器.png')
+    for n, want in ((5, '1 … 4 5 6 … 45'), (45, '1 … 41 42 43 44 45')): pg.click(f'[data-f=n{n}]'); ok(f'跳到第 {n} 页', (page(), nums()) == (str(n), want), nums())
+    if SHOTS: pg.set_viewport_size({'width': 390, 'height': 800}); pg.locator('.pager').screenshot(path=SHOTS / f'{lang}-翻页器（手机宽）.png')
     pg.close()
 
 with sync_playwright() as pw:
@@ -117,11 +125,11 @@ with sync_playwright() as pw:
         art.wait_for_selector('#__wh_bar textarea')
         verify(art, '划线面板', ('写点评论', 'Add a comment'))
         art.fill('#__wh_bar textarea', 'note'); art.press('#__wh_bar textarea', 'Enter'); art.wait_for_timeout(300)
-        verify(go(f'{base}/marks.html'), '标记页', ('共 1 个网页 · 1 条划线', 'Web pages: 1 · Highlights: 1'))
+        verify(go(f'{base}/marks.html'), '标记页', ('显示第 1–1 个网页，共 1 个', 'Showing web pages 1–1 of 1'))
         if lang != 'ja': marks_page(ctx, base, go, lang)
 
         verify(go('https://web.test/'), '在线页（登录）', ('用 Google 登录', 'Sign in with Google'))
-        verify(go('https://web.test/#in'), '在线页（划线）', ('共 1 个网页 · 1 条划线', 'Web pages: 1 · Highlights: 1'))
+        verify(go('https://web.test/#in'), '在线页（划线）', ('显示第 1–1 个网页，共 1 个', 'Showing web pages 1–1 of 1'))
         check(f'[{lang}] 没有页面 JS 异常', not errors, errors)
         ctx.close(); shutil.rmtree(tmp, ignore_errors=True)
 

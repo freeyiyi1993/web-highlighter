@@ -37,7 +37,7 @@ A Chrome extension for highlighting text on any web page or local HTML file. Pic
 | Jump back to the source | Click any entry on the marks page. The original page opens, scrolls to the highlight and flashes it |
 | Expand / collapse | The marks page groups highlights by web page and opens one at a time. Click "Expand all" to see everything |
 | Search / filter | Use the search box (text, comments, title, URL) and color filter at the top of the marks page. Results expand automatically |
-| Turn pages | The bottom of the marks page shows totals and lets you pick 10 / 20 / 50 web pages per page |
+| Turn pages | The bottom of the marks page shows the current range and total, with page numbers and arrows. Pick 10 / 20 / 50 / 100 web pages per page |
 | Delete all highlights on a web page | Click the trash icon to the right of that page on the marks page. You can undo within 10 seconds |
 | Use another computer | Open the online marks page and sign in with the same account |
 | Keep data local | Don't sign in, or sign in and turn off "Sync to cloud" in the popup. New data then stays on this computer |
@@ -109,7 +109,7 @@ assets/              Icon sources (icon-small.svg is for 16 and 32 px)
 ```bash
 pip install playwright && playwright install chromium
 python e2e/test_e2e.py        # about 40 seconds, 17 checks; creates a temporary email account and deletes it afterwards
-python e2e/test_i18n.py       # interface languages and marks page, 70 checks; no Firebase config needed
+python e2e/test_i18n.py       # interface languages and marks page, 78 checks; no Firebase config needed
 ```
 
 Covered: register / sign in / sign out in the popup, handing an online-page sign-in to the extension (the same code path as Google sign-in), token refresh, syncing highlights and comments, repeated comment edits not being overwritten by older versions, restoring on reopen, visibility on the online page, and no upload when sync is off. The Google account popup itself needs a real account and is tested by hand.

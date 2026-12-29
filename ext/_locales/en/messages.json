@@ -36,7 +36,7 @@
     "message": "Could not sync: $1"
   },
   "stats": {
-    "message": "Web pages: $1 · Highlights: $2"
+    "message": "Showing web pages $1–$2 of $3"
   },
   "localFile": {
     "message": "Local file"
@@ -135,19 +135,19 @@
     "message": "No highlights match. Try another color or search."
   },
   "pager": {
-    "message": "Pages of results"
-  },
-  "pageSize": {
-    "message": "Web pages per page"
+    "message": "Pagination"
   },
   "perPage": {
-    "message": "$1 per page"
+    "message": "Per page"
+  },
+  "sizeOption": {
+    "message": "$1 / page"
   },
   "prevPage": {
-    "message": "Previous page"
+    "message": "Previous"
   },
   "nextPage": {
-    "message": "Next page"
+    "message": "Next"
   },
   "syncDone": {
     "message": "Synced"

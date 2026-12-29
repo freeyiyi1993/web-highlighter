@@ -40,7 +40,7 @@ svg { flex: none; display: block; }
 .colors .on svg { display: block; }
 
 .list { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-.page { border-bottom: 1px solid var(--line); }
+.page + .page { border-top: 1px solid var(--line); }
 .head { display: flex; align-items: center; padding-right: 8px; }
 .head h2 { flex: 1; min-width: 0; margin: 0; font-size: 15px; line-height: 22px; }
 .fold { width: 100%; min-height: 56px; padding: 8px 12px 8px 16px; border: 0; background: none; display: flex; align-items: center; gap: 12px; text-align: left; font-weight: 600; }
@@ -60,13 +60,17 @@ svg { flex: none; display: block; }
 .item .note { display: flex; gap: 8px; margin-top: 6px; padding-left: 6px; line-height: 21px; color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
 .item .note svg { margin-top: 3px; }
 .empty { margin: 0; padding: 72px 24px; text-align: center; font-size: 15px; color: var(--ink2); }
-.pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 8px 10px 16px; }
-.pager .total { flex: 1 1 auto; font-size: 13px; color: var(--ink2); }
-.pager select { height: 44px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 10px; background: #fff; }
-.pager .nums { display: flex; align-items: center; }
-.pager .num { min-width: 36px; height: 36px; margin: 0 2px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--ink2); font-weight: 600; }
-.pager .num:hover { background: var(--soft); }
-.pager .num[aria-current] { background: var(--mint); color: var(--deep); }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; padding: 16px 0 0; }
+.pager .total { margin-right: auto; font-size: 13px; color: var(--ink2); }
+.pager .nums { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pager button, .pager .gap, .pager select { height: 40px; min-width: 40px; border: 1px solid var(--edge); border-radius: 8px; background: #fff; color: var(--ink); }
+.pager button, .pager .gap { display: flex; align-items: center; justify-content: center; padding: 0 6px; font-variant-numeric: tabular-nums; }
+.pager button:hover:not(:disabled, [aria-current]), .pager select:hover { background: var(--soft); }
+.pager button:disabled { color: var(--edge); cursor: default; }
+.pager .num[aria-current] { border-color: var(--link); background: var(--soft); color: var(--link); font-weight: 600; }
+.pager .size { position: relative; margin-left: 4px; }
+.pager select { appearance: none; padding: 0 36px 0 12px; cursor: pointer; }
+.pager .size svg { position: absolute; right: 10px; top: 11px; transform: rotate(90deg); color: var(--ink2); pointer-events: none; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 52px; max-width: calc(100vw - 32px); padding: 4px 18px; border-radius: 14px; background: var(--ink); color: #fff; box-shadow: 0 8px 24px rgba(33, 64, 58, .24); }
 .toast button { height: 44px; margin-right: -12px; padding: 0 12px; border: 0; background: none; color: #a9ecd8; font-weight: 600; white-space: nowrap; }
 @media (max-width: 640px) {
@@ -78,4 +82,7 @@ svg { flex: none; display: block; }
   .fold .title { flex-basis: calc(100% - 28px); }
   .fold .dots { margin-left: 28px; }
   .items { padding-left: 16px; }
+  .pager .nums { gap: 8px 4px; }
+  .pager button, .pager .gap { min-width: 34px; padding: 0 2px; }
+  .pager .size { margin-left: 0; }
 }

@@ -1,7 +1,7 @@
 // 标记页界面：扩展内标记页和 Firebase 在线标记页共用（改完要复制到 web/public/）。
 // t(key, ...args) 由调用方传入，取当前语言的文案；数据的读写也由调用方负责。
 export const COLORS = { yellow: '#ffe066', green: '#b2f2bb', blue: '#a5d8ff', pink: '#fcc2d7', orange: '#ffc078' };
-const SIZES = [10, 20, 50];
+const SIZES = [10, 20, 50, 100];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const day = (ts, locale) => new Date(ts).toLocaleString(locale, { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 const readable = (url) => { try { return decodeURI(url); } catch { return url; } }; // 网址里有不合法的 % 时原样显示
@@ -19,10 +19,13 @@ const PREV = svg('M14.5 6l-6 6 6 6');
 const NEXT = svg('M9.5 6l6 6-6 6');
 const CHECK = svg('M5 12.5l5 5L19 7.5', 14);
 
-// 页码太多时只留首尾和当前页附近，0 表示省略号
+// 7 页以内全列出；更多时固定 7 格（翻页时按钮不挪位）：首页、末页、当前页附近，0 表示省略号
 function pageNumbers(at, count) {
-  const keep = [...Array(count).keys()].map((i) => i + 1).filter((n) => count <= 7 || n === 1 || n === count || Math.abs(n - at) <= 1);
-  return keep.flatMap((n, i) => (i && n - keep[i - 1] > 1 ? [0, n] : [n]));
+  const run = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  if (count <= 7) return run(1, count);
+  if (at <= 4) return [...run(1, 5), 0, count];
+  if (at >= count - 3) return [1, 0, ...run(count - 4, count)];
+  return [1, 0, ...run(at - 1, at + 1), 0, count];
 }
 
 // action：右上角按钮 { icon, label, run }；onOpen(url, id)；onDelete(ids, deleted)：deleted 为 false 是撤销
@@ -42,7 +45,7 @@ export function mountMarks(root, { t, icon, action, onOpen, onDelete }) {
     <div class="bar"><div class="colors" role="group" aria-label="${esc(t('filterColor'))}">${Object.entries(COLORS).map(([c, v]) =>
       `<button data-c="${c}" title="${esc(names[c])}" aria-label="${esc(names[c])}"><span style="background:${v}">${CHECK}</span></button>`).join('')}</div>
       <div class="tabs" role="group" aria-label="${esc(t('viewMode'))}"><button data-all="">${esc(t('oneAtATime'))}</button><button data-all="1">${esc(t('expandAll'))}</button></div></div>
-    <main class="list" id="list"></main><div class="toast" id="toast" role="status" hidden></div>`;
+    <main id="list"></main><div class="toast" id="toast" role="status" hidden></div>`;
   const $ = (s) => root.querySelector(s);
   const list = $('#list'), toast = $('#toast');
 
@@ -83,7 +86,7 @@ export function mountMarks(root, { t, icon, action, onOpen, onDelete }) {
 
     root.querySelectorAll('[data-c]').forEach((b) => { b.classList.toggle('on', b.dataset.c === color); b.setAttribute('aria-pressed', b.dataset.c === color); });
     root.querySelectorAll('[data-all]').forEach((b) => { b.classList.toggle('on', !!b.dataset.all === all); b.setAttribute('aria-pressed', !!b.dataset.all === all); });
-    list.innerHTML = (shown.map((p) => `
+    list.innerHTML = `<div class="list">${shown.map((p) => `
       <section class="page"><div class="head">
         <h2><button class="fold" data-f="fold ${esc(p.url)}" data-fold="${esc(p.url)}" aria-expanded="${isOpen(p)}">${NEXT}<span class="title">${esc(p.title)}</span>
           <span class="dots">${p.items.slice(0, 8).map((m) => `<i style="background:${COLORS[m.color]}"></i>`).join('')}</span>
@@ -92,12 +95,12 @@ export function mountMarks(root, { t, icon, action, onOpen, onDelete }) {
       ${isOpen(p) ? `<div class="items"><a href="#" class="url" data-f="open ${esc(p.url)}" data-open="${esc(p.url)}" title="${esc(t('openPage'))}">${esc(readable(p.url))}${OUT}</a>
         ${p.items.sort((a, b) => a.pos - b.pos).map((m) => `<div class="item"><div class="body"><a href="#" class="text" style="background:${COLORS[m.color]}" data-f="${esc(m.id)}" data-open="${esc(p.url)}" data-id="${esc(m.id)}">${esc(m.text)}</a>${m.note ? `<div class="note">${NOTE}<span>${esc(m.note)}</span></div>` : ''}</div>
           <button class="icon" data-del="${esc(m.id)}" title="${esc(t('delete'))}" aria-label="${esc(t('delete'))}">${CLOSE}</button></div>`).join('')}</div>` : ''}
-      </section>`).join('') || `<p class="empty">${esc(live.length ? t('noMatch') : t('empty'))}</p>`) + (sorted.length ? `
-      <nav class="pager" aria-label="${esc(t('pager'))}"><span class="total">${esc(t('stats', sorted.length, sorted.reduce((n, p) => n + p.items.length, 0)))}</span>
-        <select data-f="size" aria-label="${esc(t('pageSize'))}">${SIZES.map((n) => `<option value="${n}"${n === size ? ' selected' : ''}>${esc(t('perPage', n))}</option>`).join('')}</select>
-        <div class="nums"><button class="icon" data-f="prev" data-go="${at - 1}" title="${esc(t('prevPage'))}" aria-label="${esc(t('prevPage'))}"${at === 1 ? ' disabled' : ''}>${PREV}</button>
-          ${pageNumbers(at, count).map((n) => (n ? `<button class="num" data-f="n${n}" data-go="${n}"${n === at ? ' aria-current="page"' : ''}>${n}</button>` : '<span>…</span>')).join('')}
-          <button class="icon" data-f="next" data-go="${at + 1}" title="${esc(t('nextPage'))}" aria-label="${esc(t('nextPage'))}"${at === count ? ' disabled' : ''}>${NEXT}</button></div></nav>` : '');
+      </section>`).join('') || `<p class="empty">${esc(live.length ? t('noMatch') : t('empty'))}</p>`}</div>` + (sorted.length ? `
+      <nav class="pager" aria-label="${esc(t('pager'))}"><span class="total">${esc(t('stats', (at - 1) * size + 1, Math.min(at * size, sorted.length), sorted.length))}</span>
+        <div class="nums"><button data-f="prev" data-go="${at - 1}" title="${esc(t('prevPage'))}" aria-label="${esc(t('prevPage'))}"${at === 1 ? ' disabled' : ''}>${PREV}</button>
+          ${pageNumbers(at, count).map((n) => (n ? `<button class="num" data-f="n${n}" data-go="${n}"${n === at ? ' aria-current="page"' : ''}>${n}</button>` : '<span class="gap">…</span>')).join('')}
+          <button data-f="next" data-go="${at + 1}" title="${esc(t('nextPage'))}" aria-label="${esc(t('nextPage'))}"${at === count ? ' disabled' : ''}>${NEXT}</button>
+          <span class="size"><select data-f="size" aria-label="${esc(t('perPage'))}">${SIZES.map((n) => `<option value="${n}"${n === size ? ' selected' : ''}>${esc(t('sizeOption', n))}</option>`).join('')}</select>${NEXT}</span></div></nav>` : '');
     if (focus) [...list.querySelectorAll('[data-f]')].find((el) => el.dataset.f === focus)?.focus();
   }
   const save = () => localStorage.setItem('whView', JSON.stringify({ all, size }));
