@@ -20,9 +20,16 @@ def check(name, ok, detail=''):
 msgs = {l: json.loads((ROOT / f'ext/_locales/{l}/messages.json').read_text()) for l in ('zh_CN', 'en')}
 check('插件中英文文案 key 一致', msgs['zh_CN'].keys() == msgs['en'].keys(), msgs['zh_CN'].keys() ^ msgs['en'].keys())
 src = '\n'.join(p.read_text() for p in (ROOT / 'ext').glob('*') if p.suffix in ('.js', '.html', '.json') and p.name != 'config.js')
-used = set(re.findall(r"\bt\('(\w+)'", src)) | set(re.findall(r'data-i18n(?:-placeholder)?="(\w+)"', src)) | set(re.findall(r'__MSG_(\w+)__', src))
+used = set(re.findall(r"\bt\('(\w+)'", src)) | set(re.findall(r'data-i18n(?:-\w+)?="(\w+)"', src)) | set(re.findall(r'__MSG_(\w+)__', src))
 check('用到的 key 都有文案，也没有多余的', used == msgs['en'].keys(), used ^ msgs['en'].keys())
-check('render.js 两份一致', (ROOT / 'ext/render.js').read_text() == (ROOT / 'web/public/render.js').read_text())
+for a, b in (('render.js', 'render.js'), ('marks.css', 'marks.css'), ('icons/icon128.png', 'icon128.png')):
+    check(f'{b} 两份一致', (ROOT / 'ext' / a).read_bytes() == (ROOT / 'web/public' / b).read_bytes())
+web_src = (ROOT / 'web/public/render.js').read_text() + (ROOT / 'web/public/index.html').read_text()
+web_used = set(re.findall(r"\bt\('(\w+)'", web_src)) | set(re.findall(r'data-i18n(?:-\w+)?="(\w+)"', web_src))
+zh_part, en_part = (ROOT / 'web/public/i18n.js').read_text().split('\n  en: {')
+for l, part in (('中文', zh_part), ('英文', en_part)):
+    keys = set(re.findall(r'^    (\w+): "', part, re.M))
+    check(f'在线页{l}文案齐全，也没有多余的', keys == web_used | {'dateLocale'}, keys ^ (web_used | {'dateLocale'}))
 
 SDK = {
     'app': 'export const initializeApp = () => ({});',
@@ -38,7 +45,47 @@ def web_route(r):
     return r.fulfill(path=f) if f.is_file() else r.fulfill(status=404)
 
 # 页面上所有可见或待显示的文字，包括占位符、悬停提示和标题
-TEXT = """() => [document.title, ...[...document.body.querySelectorAll('*:not(script):not(style)')].flatMap(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data)), document.querySelector('#__wh_bar')?.textContent, ...[...document.querySelectorAll('[placeholder],[title]')].flatMap(e => [e.placeholder, e.title])].join('\\n')"""
+TEXT = """() => [document.title, ...[...document.body.querySelectorAll('*:not(script):not(style)')].flatMap(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data)), document.querySelector('#__wh_bar')?.textContent, ...[...document.querySelectorAll('[placeholder],[title],[aria-label]')].flatMap(e => [e.placeholder, e.title, e.getAttribute('aria-label')])].join('\\n')"""
+
+def marks_page(ctx, base, go, lang):
+    """标记页操作：手风琴 / 全部展开、筛选、翻页、按网页删除和撤销。造 24 个网页，第 n 个有 1~3 条划线。"""
+    pg = go(f'{base}/marks.html')
+    pg.evaluate("""() => { const all = {}, colors = ['yellow', 'green', 'blue', 'pink', 'orange'];
+        for (let i = 0; i < 24; i++) for (let j = 0; j <= i % 3; j++) { const id = `t${i}-${j}`; all['m:' + id] = { id, url: `https://web.test/p${i}`, title: `Page ${i} <b>`, text: `text ${i}-${j}`, prefix: '', suffix: '', pos: j, color: colors[(i + j) % 5], note: j ? 'n' : '', createdAt: 1e12 + i, updatedAt: 1 }; }
+        return chrome.storage.local.clear().then(() => chrome.storage.local.set({ ...all, 'm:bad': { ...all['m:t0-0'], id: 'bad', url: 'https://web.test/100%', createdAt: 1 } })); }""")
+    pg.wait_for_timeout(300)
+    rows, opened, page = (lambda: pg.locator('.page').count()), (lambda: pg.locator('.fold[aria-expanded=true]').count()), (lambda: pg.locator('.num[aria-current]').inner_text())
+    ok = lambda name, cond, detail='': check(f'[{lang}] 标记页：{name}', cond, detail)
+    ok('第一页 10 个网页，默认展开第一个', (rows(), opened()) == (10, 1), (rows(), opened()))
+    pg.locator('.fold').nth(3).click()
+    ok('手风琴：点开另一个会收起前一个', opened() == 1 and pg.locator('.fold').nth(3).get_attribute('aria-expanded') == 'true')
+    pg.locator('.fold').nth(3).click(); ok('手风琴：再点一次收起', opened() == 0)
+    if SHOTS: pg.locator('.fold').nth(0).click(); pg.set_viewport_size({'width': 390, 'height': 800}); pg.screenshot(path=SHOTS / f'{lang}-标记页（手机宽）.png'); pg.set_viewport_size({'width': 1280, 'height': 1000}); pg.screenshot(path=SHOTS / f'{lang}-标记页（列表）.png')
+    pg.click('[data-all="1"]'); ok('全部展开', opened() == 10)
+    pg.reload(); pg.wait_for_timeout(300); ok('刷新后记住全部展开', opened() == 10)
+    pg.click('[data-f=next]'); ok('下一页', page() == '2')
+    pg.click('[data-f=next]'); ok('最后一页显示剩下 5 个，不能再往后', (page(), rows(), pg.locator('[data-f=next]').is_disabled()) == ('3', 5, True), (page(), rows()))
+    ok('网址带不合法的 % 也能显示', 'https://web.test/100%' in pg.inner_text('#list'))
+    pg.click('[data-f=prev]'); ok('上一页', page() == '2')
+    ok('显示当前范围和总数', pg.inner_text('.pager .total') in ('显示第 11–20 个网页，共 25 个', 'Showing web pages 11–20 of 25'), pg.inner_text('.pager .total'))
+    pg.select_option('.pager select', '50'); ok('每页 50 个：一页显示全部', (page(), rows()) == ('1', 25), (page(), rows()))
+    pg.click('[data-all=""]')
+    pg.fill('#q', 'text 23-'); ok('搜索后自动展开结果', (rows(), opened()) == (1, 1))
+    count = lambda: pg.evaluate("chrome.storage.local.get(null).then(a => Object.values(a).filter(m => m.url === 'https://web.test/p23' && !m.deleted).length)")
+    pg.fill('#q', 'text 23-1'); pg.click('[data-del-page]'); pg.wait_for_timeout(300)
+    ok('一键删除网页的全部划线，包括被筛掉的', count() == 0, count())
+    if SHOTS: pg.fill('#q', ''); pg.screenshot(path=SHOTS / f'{lang}-标记页（删除后）.png')
+    pg.click('#toast button'); pg.wait_for_timeout(300); ok('撤销后全部恢复', count() == 3, count())
+    pg.fill('#q', ''); pg.click('[data-c=pink]'); ok('按颜色筛选', 0 < rows() < 25 and opened() == rows())
+    pg.click('[data-c=pink]'); ok('再点一次取消筛选', rows() == 25)
+    pg.evaluate("() => chrome.storage.local.set(Object.fromEntries([...Array(425).keys()].map((i) => ['m:x' + i, { id: 'x' + i, url: `https://web.test/x${i}`, title: `More ${i}`, text: 'more', prefix: '', suffix: '', pos: 0, color: 'green', note: '', createdAt: 2, updatedAt: 1 }])))")
+    pg.wait_for_timeout(300); pg.select_option('.pager select', '10')
+    nums = lambda: ' '.join(pg.locator('.num, .gap').all_inner_texts())
+    ok('页码多时用省略号，第一页不能往前', (nums(), pg.locator('[data-f=prev]').is_disabled()) == ('1 2 3 4 5 … 45', True), nums())
+    if SHOTS: pg.locator('.pager').screenshot(path=SHOTS / f'{lang}-翻页器.png')
+    for n, want in ((5, '1 … 4 5 6 … 45'), (45, '1 … 41 42 43 44 45')): pg.click(f'[data-f=n{n}]'); ok(f'跳到第 {n} 页', (page(), nums()) == (str(n), want), nums())
+    if SHOTS: pg.set_viewport_size({'width': 390, 'height': 800}); pg.locator('.pager').screenshot(path=SHOTS / f'{lang}-翻页器（手机宽）.png')
+    pg.close()
 
 with sync_playwright() as pw:
     for lang, zh in (('zh-CN', True), ('en-US', False), ('ja', False)):
@@ -60,8 +107,11 @@ with sync_playwright() as pw:
             check(f'[{lang}] {name}', sample[0 if zh else 1] in text and (zh or not HAN.search(text)), text)
             if SHOTS: pg.screenshot(path=SHOTS / f'{lang}-{name}.png')
 
-        pop = go(f'{base}/popup.html'); pop.set_viewport_size({'width': 288, 'height': 420})
+        pop = go(f'{base}/popup.html'); pop.set_viewport_size({'width': 320, 'height': 440})
         verify(pop, '弹窗', ('用 Google 登录', 'Sign in with Google'))
+        pop.click('#tab-email')
+        check(f'[{lang}] 弹窗：切到邮箱登录', pop.locator('#email').is_visible() and not pop.locator('#google').is_visible())
+        verify(pop, '弹窗（邮箱）', ('还没有账号', 'No account?'))
         name = pop.evaluate('chrome.runtime.getManifest().name')
         check(f'[{lang}] 插件名称', name == ('划线标注 Web Highlighter' if zh else 'Web Highlighter'), name)
         r = pop.evaluate("chrome.runtime.sendMessage({type:'sync'})")
@@ -75,10 +125,11 @@ with sync_playwright() as pw:
         art.wait_for_selector('#__wh_bar textarea')
         verify(art, '划线面板', ('写点评论', 'Add a comment'))
         art.fill('#__wh_bar textarea', 'note'); art.press('#__wh_bar textarea', 'Enter'); art.wait_for_timeout(300)
-        verify(go(f'{base}/marks.html'), '标记页', ('1 个页面 · 1 条划线', 'Pages: 1 · Highlights: 1'))
+        verify(go(f'{base}/marks.html'), '标记页', ('显示第 1–1 个网页，共 1 个', 'Showing web pages 1–1 of 1'))
+        if lang != 'ja': marks_page(ctx, base, go, lang)
 
-        verify(go('https://web.test/'), '在线页（登录）', ('或用邮箱登录', 'or sign in with email'))
-        verify(go('https://web.test/#in'), '在线页（划线）', ('本地文件 · 1 条', 'Local file · Highlights: 1'))
+        verify(go('https://web.test/'), '在线页（登录）', ('用 Google 登录', 'Sign in with Google'))
+        verify(go('https://web.test/#in'), '在线页（划线）', ('显示第 1–1 个网页，共 1 个', 'Showing web pages 1–1 of 1'))
         check(f'[{lang}] 没有页面 JS 异常', not errors, errors)
         ctx.close(); shutil.rmtree(tmp, ignore_errors=True)
 

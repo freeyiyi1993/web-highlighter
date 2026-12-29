@@ -9,7 +9,7 @@
     "message": "Web Highlighter"
   },
   "openMarks": {
-    "message": "Open marks page"
+    "message": "Open my highlights"
   },
   "dateLocale": {
     "message": "en-US"
@@ -20,11 +20,8 @@
   "deleteTitle": {
     "message": "Delete this highlight"
   },
-  "changeColor": {
-    "message": "Change to $1"
-  },
   "notePlaceholder": {
-    "message": "Add a comment (optional)… Enter to save · Shift+Enter for a new line · Esc to cancel"
+    "message": "Add a comment (optional)"
   },
   "save": {
     "message": "Save"
@@ -33,58 +30,40 @@
     "message": "My highlights"
   },
   "searchPlaceholder": {
-    "message": "Search text / comments / titles / URLs"
-  },
-  "all": {
-    "message": "All"
-  },
-  "sync": {
-    "message": "Sync"
-  },
-  "syncing": {
-    "message": "Syncing…"
+    "message": "Search highlights"
   },
   "syncFailed": {
-    "message": "Sync ($1)"
+    "message": "Could not sync: $1"
   },
   "stats": {
-    "message": "Pages: $1 · Highlights: $2"
+    "message": "Showing web pages $1–$2 of $3"
   },
   "localFile": {
     "message": "Local file"
-  },
-  "markCount": {
-    "message": "Highlights: $1"
   },
   "empty": {
     "message": "No highlights yet. Select text on any web page and click a color."
   },
   "syncToCloud": {
-    "message": "Sync to cloud (off: this computer only)"
-  },
-  "signedInAs": {
-    "message": "Signed in as"
+    "message": "Sync to cloud"
   },
   "lastSync": {
-    "message": "Last synced $1"
+    "message": "Synced $1"
   },
   "syncNow": {
     "message": "Sync now"
   },
   "onlineMarks": {
-    "message": "Online marks page"
+    "message": "Online highlights"
   },
   "signOut": {
     "message": "Sign out"
   },
   "signInHint": {
-    "message": "Sign in to sync your highlights and see them on other computers. It also works on this computer without signing in."
+    "message": "Sign in to sync across computers"
   },
   "googleSignIn": {
     "message": "Sign in with Google"
-  },
-  "orEmail": {
-    "message": "or use email"
   },
   "email": {
     "message": "Email"
@@ -98,9 +77,6 @@
   "signUp": {
     "message": "Sign up"
   },
-  "synced": {
-    "message": "Synced: $1 downloaded, $2 uploaded"
-  },
   "errSyncOff": {
     "message": "Cloud sync is off"
   },
@@ -109,5 +85,77 @@
   },
   "errSession": {
     "message": "Invalid session"
+  },
+  "yellow": {
+    "message": "Yellow"
+  },
+  "green": {
+    "message": "Green"
+  },
+  "blue": {
+    "message": "Blue"
+  },
+  "pink": {
+    "message": "Pink"
+  },
+  "orange": {
+    "message": "Orange"
+  },
+  "newLine": {
+    "message": "New line"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "filterColor": {
+    "message": "Filter by color"
+  },
+  "viewMode": {
+    "message": "How pages open"
+  },
+  "oneAtATime": {
+    "message": "One at a time"
+  },
+  "expandAll": {
+    "message": "Expand all"
+  },
+  "deletePage": {
+    "message": "Delete all highlights on this page"
+  },
+  "deletedCount": {
+    "message": "Highlights deleted: $1"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "openPage": {
+    "message": "Open page"
+  },
+  "noMatch": {
+    "message": "No highlights match. Try another color or search."
+  },
+  "pager": {
+    "message": "Pagination"
+  },
+  "perPage": {
+    "message": "Per page"
+  },
+  "sizeOption": {
+    "message": "$1 / page"
+  },
+  "prevPage": {
+    "message": "Previous"
+  },
+  "nextPage": {
+    "message": "Next"
+  },
+  "syncDone": {
+    "message": "Synced"
+  },
+  "localOnly": {
+    "message": "On this computer only"
+  },
+  "noAccount": {
+    "message": "No account?"
   }
 }

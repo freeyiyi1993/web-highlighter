@@ -114,6 +114,7 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
         const j = await authCall(msg.type === 'signup' ? 'accounts:signUp' : 'accounts:signInWithPassword',
           { email: msg.email, password: msg.password, returnSecureToken: true });
         await saveSession(j);
+        await chrome.storage.local.set({ syncEnabled: true }); // 登录就是为了同步；要只存本机，登录后再关
         return { ok: true, ...(await sync()) };
       }
       if (msg.type === 'signout') { await chrome.storage.local.remove('auth'); return { ok: true }; }
@@ -130,6 +131,7 @@ chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
   if (sender.origin !== webUrl || msg.type !== 'session') return;
   (async () => {
     await saveSession({ localId: msg.uid, email: msg.email, refreshToken: msg.refreshToken, expiresIn: 0 });
+    await chrome.storage.local.set({ syncEnabled: true });
     if (!(await token())) return { ok: false, error: t('errSession') };
     return { ok: true, ...(await sync()) };
   })().catch((e) => ({ ok: false, error: String(e.message || e) })).then(reply);

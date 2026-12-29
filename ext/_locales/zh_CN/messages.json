@@ -9,7 +9,7 @@
     "message": "划线标注"
   },
   "openMarks": {
-    "message": "打开标记页"
+    "message": "打开我的划线"
   },
   "dateLocale": {
     "message": "zh-CN"
@@ -20,11 +20,8 @@
   "deleteTitle": {
     "message": "删除这条划线"
   },
-  "changeColor": {
-    "message": "改成 $1"
-  },
   "notePlaceholder": {
-    "message": "写点评论（可不写）… Enter 保存 · Shift+Enter 换行 · Esc 取消"
+    "message": "写点评论（可不写）"
   },
   "save": {
     "message": "保存"
@@ -33,40 +30,25 @@
     "message": "我的划线"
   },
   "searchPlaceholder": {
-    "message": "搜索文字 / 评论 / 标题 / 网址"
-  },
-  "all": {
-    "message": "全部"
-  },
-  "sync": {
-    "message": "同步"
-  },
-  "syncing": {
-    "message": "同步中…"
+    "message": "搜索划线"
   },
   "syncFailed": {
-    "message": "同步（$1）"
+    "message": "同步失败：$1"
   },
   "stats": {
-    "message": "$1 个页面 · $2 条划线"
+    "message": "显示第 $1–$2 个网页，共 $3 个"
   },
   "localFile": {
     "message": "本地文件"
-  },
-  "markCount": {
-    "message": "$1 条"
   },
   "empty": {
     "message": "还没有划线。到任意网页选中文字，点颜色就能标。"
   },
   "syncToCloud": {
-    "message": "同步到云端（关掉则只存本机）"
-  },
-  "signedInAs": {
-    "message": "已登录"
+    "message": "同步到云端"
   },
   "lastSync": {
-    "message": "上次同步 $1"
+    "message": "$1 已同步"
   },
   "syncNow": {
     "message": "立即同步"
@@ -78,13 +60,10 @@
     "message": "退出登录"
   },
   "signInHint": {
-    "message": "登录后划线会同步到云端，换电脑也能看。不登录也能本机使用。"
+    "message": "登录后，换电脑也能看到划线"
   },
   "googleSignIn": {
     "message": "用 Google 登录"
-  },
-  "orEmail": {
-    "message": "或用邮箱"
   },
   "email": {
     "message": "邮箱"
@@ -98,9 +77,6 @@
   "signUp": {
     "message": "注册"
   },
-  "synced": {
-    "message": "已同步：拉下 $1，推上 $2"
-  },
   "errSyncOff": {
     "message": "云同步已关闭"
   },
@@ -109,5 +85,77 @@
   },
   "errSession": {
     "message": "会话无效"
+  },
+  "yellow": {
+    "message": "黄色"
+  },
+  "green": {
+    "message": "绿色"
+  },
+  "blue": {
+    "message": "蓝色"
+  },
+  "pink": {
+    "message": "粉色"
+  },
+  "orange": {
+    "message": "橙色"
+  },
+  "newLine": {
+    "message": "换行"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "filterColor": {
+    "message": "按颜色筛选"
+  },
+  "viewMode": {
+    "message": "展开方式"
+  },
+  "oneAtATime": {
+    "message": "逐个展开"
+  },
+  "expandAll": {
+    "message": "全部展开"
+  },
+  "deletePage": {
+    "message": "删除这个网页的全部划线"
+  },
+  "deletedCount": {
+    "message": "已删除 $1 条划线"
+  },
+  "undo": {
+    "message": "撤销"
+  },
+  "openPage": {
+    "message": "打开原网页"
+  },
+  "noMatch": {
+    "message": "没有符合条件的划线，换个颜色或关键词试试。"
+  },
+  "pager": {
+    "message": "分页"
+  },
+  "perPage": {
+    "message": "每页个数"
+  },
+  "sizeOption": {
+    "message": "$1 个/页"
+  },
+  "prevPage": {
+    "message": "上一页"
+  },
+  "nextPage": {
+    "message": "下一页"
+  },
+  "syncDone": {
+    "message": "已同步"
+  },
+  "localOnly": {
+    "message": "只存在这台电脑"
+  },
+  "noAccount": {
+    "message": "还没有账号？"
   }
 }
